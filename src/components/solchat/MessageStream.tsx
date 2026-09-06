@@ -192,16 +192,16 @@ export function MessageStream({ kind, threadId, myId, title, subtitle, placehold
                   ) : null}
                   <div
                     className={cn(
-                      "group flex animate-sol-rise gap-3 rounded-sm px-2 py-1 hover:bg-accent/40",
+                      "group flex animate-sol-rise gap-2.5 rounded-sm px-1 py-1 hover:bg-accent/40 sm:gap-3 sm:px-2",
                       compact ? "mt-0.5" : "mt-4",
                     )}
                   >
                     {compact ? (
-                      <span className="w-9 shrink-0 pt-1 text-right font-mono text-[10px] text-transparent group-hover:text-muted-foreground">
+                      <span className="w-8 shrink-0 pt-1 text-right font-mono text-[10px] text-muted-foreground/40 sm:w-9 md:text-transparent md:group-hover:text-muted-foreground">
                         {messageTime(message.created_at)}
                       </span>
                     ) : (
-                      <Identicon id={message.sender_id} label={name} size={36} />
+                      <Identicon id={message.sender_id} label={name} size={32} />
                     )}
                     <div className="min-w-0 flex-1">
                       {compact ? null : (
