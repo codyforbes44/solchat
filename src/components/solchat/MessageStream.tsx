@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import emptyArt from "@/assets/solchat-empty.png";
 import { supabase } from "@/integrations/supabase/client";
+import { ChainText, ExplorerLink } from "./ChainText";
 import { Identicon } from "./Identicon";
 import { useProfiles } from "./useSolChatData";
 import { dayLabel, messageTime, shortAddress, type ChatMessage } from "@/lib/solchat";
@@ -218,18 +219,22 @@ export function MessageStream({ kind, threadId, myId, title, subtitle, placehold
                             @{author?.handle ?? "unknown"}
                           </span>
                           {author?.wallet_address ? (
-                            <span className="rounded-sm border border-border px-1.5 font-mono text-[10px] text-primary">
+                            <ExplorerLink
+                              value={author.wallet_address}
+                              className="rounded-sm border border-border px-1.5 font-mono text-[10px] text-primary transition-colors hover:border-primary hover:text-mint"
+                            >
                               {shortAddress(author.wallet_address)}
-                            </span>
+                            </ExplorerLink>
                           ) : null}
                           <span className="font-mono text-[10px] text-muted-foreground">
                             {messageTime(message.created_at)}
                           </span>
                         </p>
                       )}
-                      <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground/90">
-                        {message.body}
-                      </p>
+                      <ChainText
+                        text={message.body}
+                        className="text-sm leading-relaxed text-foreground/90"
+                      />
                     </div>
                   </div>
                 </div>

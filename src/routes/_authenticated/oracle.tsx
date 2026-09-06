@@ -6,6 +6,7 @@ import ReactMarkdown from "react-markdown";
 import { Activity, ArrowUp, Radar, Sparkles, TriangleAlert } from "lucide-react";
 
 import { Textarea } from "@/components/ui/textarea";
+import { linkifyChainRefs } from "@/lib/explorer";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/oracle")({
@@ -147,7 +148,15 @@ function OraclePage() {
                                 <p className="whitespace-pre-wrap break-words">{part.text}</p>
                               ) : (
                                 <div className="sol-prose">
-                                  <ReactMarkdown>{part.text}</ReactMarkdown>
+                                  <ReactMarkdown
+                                  components={{
+                                    a: ({ node: _node, ...props }) => (
+                                      <a {...props} target="_blank" rel="noreferrer noopener" />
+                                    ),
+                                  }}
+                                >
+                                  {linkifyChainRefs(part.text)}
+                                </ReactMarkdown>
                                 </div>
                               )}
                             </div>

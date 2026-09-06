@@ -6,6 +6,7 @@ import { Activity, ArrowUp, Radar, TriangleAlert } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 
 import { Textarea } from "@/components/ui/textarea";
+import { linkifyChainRefs } from "@/lib/explorer";
 import { cn } from "@/lib/utils";
 
 const SUGGESTIONS = [
@@ -122,7 +123,15 @@ export function PublicOracle() {
                               <p className="whitespace-pre-wrap break-words">{part.text}</p>
                             ) : (
                               <div className="sol-prose">
-                                <ReactMarkdown>{part.text}</ReactMarkdown>
+                                <ReactMarkdown
+                                  components={{
+                                    a: ({ node: _node, ...props }) => (
+                                      <a {...props} target="_blank" rel="noreferrer noopener" />
+                                    ),
+                                  }}
+                                >
+                                  {linkifyChainRefs(part.text)}
+                                </ReactMarkdown>
                               </div>
                             )}
                           </div>
