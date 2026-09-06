@@ -119,13 +119,25 @@ function Landing() {
               and token holdings, a mint's biggest holders, or a full breakdown of any transaction
               signature.
             </p>
-            <Link
-              to="/pulse"
-              className="mt-6 inline-flex items-center gap-2 rounded-sm border border-border bg-card px-3 py-2 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
-            >
-              <Gauge className="size-4 text-primary" />
-              Open the live Solana Pulse dashboard
-            </Link>
+            <div className="mt-6 flex flex-wrap gap-2">
+              <Link
+                to="/pulse"
+                className="inline-flex items-center gap-2 rounded-sm border border-border bg-card px-3 py-2 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
+              >
+                <Gauge className="size-4 text-primary" />
+                Open the live Solana Pulse dashboard
+              </Link>
+              <a
+                href={EXPLORER_HOME}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="inline-flex items-center gap-2 rounded-sm border border-border bg-card px-3 py-2 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
+              >
+                <ExternalLink className="size-4 text-primary" />
+                Open Solana Explorer
+              </a>
+            </div>
+
           </div>
           <PublicOracle />
         </div>
