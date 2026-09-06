@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowUp } from "lucide-react";
 import { toast } from "sonner";
 
+import emptyArt from "@/assets/solchat-empty.png";
 import { supabase } from "@/integrations/supabase/client";
 import { Identicon } from "./Identicon";
 import { useProfiles } from "./useSolChatData";
@@ -142,24 +143,36 @@ export function MessageStream({ kind, threadId, myId, title, subtitle, placehold
 
   return (
     <section className="flex min-h-0 flex-1 flex-col">
-      <header className="flex items-center justify-between gap-4 border-b border-border bg-surface/60 px-5 py-3.5 backdrop-blur">
+      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border bg-surface/60 px-4 py-3 backdrop-blur sm:px-5 sm:py-3.5">
         <div className="min-w-0">
-          <h1 className="truncate font-display text-base font-semibold text-foreground">{title}</h1>
+          <h1 className="truncate font-display text-sm font-semibold text-foreground sm:text-base">
+            {title}
+          </h1>
           <p className="truncate text-xs text-muted-foreground">{subtitle}</p>
         </div>
-        <span className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-mint">
+        <span className="flex shrink-0 items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-mint sm:text-[11px]">
           <span className="size-1.5 animate-pulse rounded-full bg-mint" />
           live
         </span>
       </header>
 
-      <div className="sol-scroll min-h-0 flex-1 overflow-y-auto px-5 py-6">
+      <div className="sol-scroll min-h-0 flex-1 overflow-y-auto px-3 py-5 sm:px-5 sm:py-6">
         {messages.isLoading ? (
           <p className="font-mono text-xs text-muted-foreground">Syncing messages…</p>
         ) : grouped.length === 0 ? (
-          <p className="mt-8 text-center text-sm text-muted-foreground">
-            Nothing here yet. Drop the first message.
-          </p>
+          <div className="mx-auto mt-6 flex max-w-xs flex-col items-center text-center">
+            <img
+              src={emptyArt}
+              alt=""
+              loading="lazy"
+              width={640}
+              height={640}
+              className="w-40 opacity-70 sm:w-48"
+            />
+            <p className="mt-2 text-sm text-muted-foreground">
+              Nothing here yet. Drop the first message.
+            </p>
+          </div>
         ) : (
           <div className="mx-auto flex max-w-3xl flex-col">
             {grouped.map(({ message, compact, newDay }) => {
@@ -179,16 +192,16 @@ export function MessageStream({ kind, threadId, myId, title, subtitle, placehold
                   ) : null}
                   <div
                     className={cn(
-                      "group flex animate-sol-rise gap-3 rounded-sm px-2 py-1 hover:bg-accent/40",
+                      "group flex animate-sol-rise gap-2.5 rounded-sm px-1 py-1 hover:bg-accent/40 sm:gap-3 sm:px-2",
                       compact ? "mt-0.5" : "mt-4",
                     )}
                   >
                     {compact ? (
-                      <span className="w-9 shrink-0 pt-1 text-right font-mono text-[10px] text-transparent group-hover:text-muted-foreground">
+                      <span className="w-8 shrink-0 pt-1 text-right font-mono text-[10px] text-muted-foreground/40 sm:w-9 md:text-transparent md:group-hover:text-muted-foreground">
                         {messageTime(message.created_at)}
                       </span>
                     ) : (
-                      <Identicon id={message.sender_id} label={name} size={36} />
+                      <Identicon id={message.sender_id} label={name} size={32} />
                     )}
                     <div className="min-w-0 flex-1">
                       {compact ? null : (
@@ -227,7 +240,7 @@ export function MessageStream({ kind, threadId, myId, title, subtitle, placehold
         )}
       </div>
 
-      <div className="border-t border-border bg-surface/60 px-5 py-4">
+      <div className="border-t border-border bg-surface/60 px-3 py-3 sm:px-5 sm:py-4">
         <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-sm border border-border bg-card px-3 py-2 focus-within:border-primary">
           <Textarea
             ref={composerRef}

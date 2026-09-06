@@ -46,12 +46,12 @@ function Landing() {
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-20 border-b border-border bg-background/80 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <SolLogo size={28} />
-          <div className="flex items-center gap-4">
+        <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:px-6 sm:py-4">
+          <SolLogo size={26} />
+          <div className="flex shrink-0 items-center gap-4">
             <Link
               to="/auth"
-              className="font-mono text-xs uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground"
+              className="hidden font-mono text-xs uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground sm:inline"
             >
               Sign in
             </Link>
@@ -74,12 +74,12 @@ function Landing() {
           className="absolute inset-0 size-full object-cover opacity-45"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-background/50 via-background/70 to-background" />
-        <div className="relative mx-auto max-w-6xl px-6 py-28 md:py-40">
-          <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.3em] text-mint">
-            <Zap className="size-3.5" />
+        <div className="relative mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28 md:py-40">
+          <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.25em] text-mint sm:text-[11px] sm:tracking-[0.3em]">
+            <Zap className="size-3.5 shrink-0" />
             realtime · solana native
           </p>
-          <h1 className="mt-6 max-w-3xl font-display text-5xl font-bold leading-[1.05] tracking-tight md:text-7xl">
+          <h1 className="mt-5 max-w-3xl font-display text-4xl font-bold leading-[1.05] tracking-tight sm:mt-6 sm:text-5xl md:text-7xl">
             Chat at the speed of{" "}
             <span className="text-sol-gradient">Solana</span>.
           </h1>
@@ -102,10 +102,10 @@ function Landing() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6 py-24">
+      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
         <div className="grid gap-px overflow-hidden rounded-sm border border-border bg-border md:grid-cols-3">
           {features.map((feature) => (
-            <article key={feature.title} className="bg-card p-8">
+            <article key={feature.title} className="bg-card p-6 sm:p-8">
               <feature.icon className="size-5 text-primary" />
               <h2 className="mt-5 font-display text-lg font-semibold">{feature.title}</h2>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{feature.body}</p>
@@ -115,7 +115,7 @@ function Landing() {
       </section>
 
       <section className="border-y border-border bg-surface">
-        <div className="mx-auto grid max-w-6xl gap-12 px-6 py-24 md:grid-cols-2 md:items-center">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 sm:py-24 md:gap-12 md:grid-cols-2 md:items-center">
           <div>
             <h2 className="font-display text-3xl font-semibold tracking-tight md:text-4xl">
               Your wallet, your name
@@ -156,7 +156,7 @@ function Landing() {
         </div>
       </section>
 
-      <footer className="mx-auto flex max-w-6xl flex-col gap-4 px-6 py-12 md:flex-row md:items-center md:justify-between">
+      <footer className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-10 sm:px-6 sm:py-12 md:flex-row md:items-center md:justify-between">
         <SolLogo size={22} />
         <p className="font-mono text-[11px] text-muted-foreground">
           Built for Solana. Not affiliated with Solana Labs.
