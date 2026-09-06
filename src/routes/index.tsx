@@ -102,7 +102,7 @@ function Landing() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6 py-24">
+      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
         <div className="grid gap-px overflow-hidden rounded-sm border border-border bg-border md:grid-cols-3">
           {features.map((feature) => (
             <article key={feature.title} className="bg-card p-8">
@@ -115,7 +115,7 @@ function Landing() {
       </section>
 
       <section className="border-y border-border bg-surface">
-        <div className="mx-auto grid max-w-6xl gap-12 px-6 py-24 md:grid-cols-2 md:items-center">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 sm:py-24 md:gap-12 md:grid-cols-2 md:items-center">
           <div>
             <h2 className="font-display text-3xl font-semibold tracking-tight md:text-4xl">
               Your wallet, your name
@@ -156,7 +156,7 @@ function Landing() {
         </div>
       </section>
 
-      <footer className="mx-auto flex max-w-6xl flex-col gap-4 px-6 py-12 md:flex-row md:items-center md:justify-between">
+      <footer className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-10 sm:px-6 sm:py-12 md:flex-row md:items-center md:justify-between">
         <SolLogo size={22} />
         <p className="font-mono text-[11px] text-muted-foreground">
           Built for Solana. Not affiliated with Solana Labs.
