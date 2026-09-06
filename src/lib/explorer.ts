@@ -44,3 +44,12 @@ export function tokenizeChainRefs(text: string): TextSegment[] {
   if (cursor < text.length) segments.push({ type: "text", value: text.slice(cursor) });
   return segments;
 }
+
+/** Rewrites Solana addresses/signatures in markdown text as explorer links. */
+export function linkifyChainRefs(markdown: string): string {
+  return markdown.replace(new RegExp(`${BASE58}{32,88}`, "g"), (value) => {
+    const kind = refKind(value);
+    if (!kind) return value;
+    return `[${value}](${explorerUrl(kind, value)})`;
+  });
+}
