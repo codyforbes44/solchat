@@ -96,7 +96,7 @@ function SettingsPage() {
 
   return (
     <ChatShell>
-      <div className="sol-scroll min-h-0 flex-1 overflow-y-auto px-6 py-10">
+      <div className="sol-scroll min-h-0 flex-1 overflow-y-auto px-4 py-8 sm:px-6 sm:py-10">
         <div className="mx-auto max-w-xl">
           <h1 className="font-display text-2xl font-semibold tracking-tight">Your identity</h1>
           <p className="mt-1 text-sm text-muted-foreground">

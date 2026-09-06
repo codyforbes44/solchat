@@ -105,7 +105,7 @@ function Landing() {
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
         <div className="grid gap-px overflow-hidden rounded-sm border border-border bg-border md:grid-cols-3">
           {features.map((feature) => (
-            <article key={feature.title} className="bg-card p-8">
+            <article key={feature.title} className="bg-card p-6 sm:p-8">
               <feature.icon className="size-5 text-primary" />
               <h2 className="mt-5 font-display text-lg font-semibold">{feature.title}</h2>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{feature.body}</p>
