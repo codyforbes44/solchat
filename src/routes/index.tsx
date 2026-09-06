@@ -1,24 +1,167 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Hash, Lock, Wallet, Zap } from "lucide-react";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+import heroImage from "@/assets/solchat-hero.jpg";
+import { SolLogo } from "@/components/solchat/SolLogo";
+
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "SolChat — wallet-native chat for Solana" },
+      {
+        name: "description",
+        content:
+          "Public rooms, private DMs and verified wallet identity. SolChat is real-time messaging built for the Solana community.",
+      },
+      { property: "og:title", content: "SolChat — wallet-native chat for Solana" },
+      {
+        property: "og:description",
+        content:
+          "Public rooms, private DMs and verified wallet identity. SolChat is real-time messaging built for the Solana community.",
+      },
+    ],
+  }),
+  component: Landing,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+const features = [
+  {
+    icon: Hash,
+    title: "Public rooms",
+    body: "general, trading, dev, memes. Jump in, messages land instantly for everyone in the room.",
+  },
+  {
+    icon: Lock,
+    title: "Private DMs",
+    body: "One-on-one threads visible only to the two of you. Find people by handle or wallet address.",
+  },
+  {
+    icon: Wallet,
+    title: "Verified wallets",
+    body: "Sign one message with Phantom or Solflare and your address becomes part of your identity.",
+  },
+];
+
+function Landing() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="min-h-screen bg-background">
+      <header className="sticky top-0 z-20 border-b border-border bg-background/80 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+          <SolLogo size={28} />
+          <div className="flex items-center gap-4">
+            <Link
+              to="/auth"
+              className="font-mono text-xs uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Sign in
+            </Link>
+            <Link
+              to="/auth"
+              className="rounded-sm bg-sol-gradient px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
+            >
+              Enter SolChat
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      <section className="relative overflow-hidden border-b border-border">
+        <img
+          src={heroImage}
+          alt="Purple and mint light ribbons streaking across a dark field"
+          width={1536}
+          height={1024}
+          className="absolute inset-0 size-full object-cover opacity-45"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-background/50 via-background/70 to-background" />
+        <div className="relative mx-auto max-w-6xl px-6 py-28 md:py-40">
+          <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.3em] text-mint">
+            <Zap className="size-3.5" />
+            realtime · solana native
+          </p>
+          <h1 className="mt-6 max-w-3xl font-display text-5xl font-bold leading-[1.05] tracking-tight md:text-7xl">
+            Chat at the speed of{" "}
+            <span className="text-sol-gradient">Solana</span>.
+          </h1>
+          <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg">
+            SolChat is messaging for the people building and trading on Solana. Public rooms for the
+            timeline, private threads for the alpha, and a wallet address that actually proves who
+            you are.
+          </p>
+          <div className="mt-10 flex flex-wrap items-center gap-4">
+            <Link
+              to="/auth"
+              className="rounded-sm bg-sol-gradient px-6 py-3 font-medium text-primary-foreground transition-opacity hover:opacity-90 sol-glow"
+            >
+              Create your handle
+            </Link>
+            <span className="font-mono text-xs text-muted-foreground">
+              email account · wallet optional
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-6 py-24">
+        <div className="grid gap-px overflow-hidden rounded-sm border border-border bg-border md:grid-cols-3">
+          {features.map((feature) => (
+            <article key={feature.title} className="bg-card p-8">
+              <feature.icon className="size-5 text-primary" />
+              <h2 className="mt-5 font-display text-lg font-semibold">{feature.title}</h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{feature.body}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="border-y border-border bg-surface">
+        <div className="mx-auto grid max-w-6xl gap-12 px-6 py-24 md:grid-cols-2 md:items-center">
+          <div>
+            <h2 className="font-display text-3xl font-semibold tracking-tight md:text-4xl">
+              Your wallet, your name
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">
+              Sign a single message — no transaction, no fee — and SolChat verifies the address is
+              yours. From then on your handle carries the wallet next to it, and anyone can start a
+              private thread with you just by pasting the address.
+            </p>
+            <ol className="mt-8 flex flex-col gap-4">
+              {[
+                "Create an account with your email",
+                "Pick the handle people will see",
+                "Link Phantom or Solflare to prove your address",
+              ].map((step, index) => (
+                <li key={step} className="flex items-start gap-3">
+                  <span className="mt-0.5 font-mono text-xs text-mint">0{index + 1}</span>
+                  <span className="text-sm text-foreground/85">{step}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div className="rounded-sm border border-border bg-card p-6 font-mono text-xs">
+            <p className="text-muted-foreground"># general</p>
+            <div className="mt-4 flex flex-col gap-3">
+              <p>
+                <span className="text-mint">@sunny</span> validator client shipped, restart when you
+                can
+              </p>
+              <p>
+                <span className="text-primary">@degenmax</span> 7xKX…gAsU verified · gm
+              </p>
+              <p>
+                <span className="text-mint">@ana</span> moving this to a DM
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer className="mx-auto flex max-w-6xl flex-col gap-4 px-6 py-12 md:flex-row md:items-center md:justify-between">
+        <SolLogo size={22} />
+        <p className="font-mono text-[11px] text-muted-foreground">
+          Built for Solana. Not affiliated with Solana Labs.
+        </p>
+      </footer>
     </div>
   );
 }
