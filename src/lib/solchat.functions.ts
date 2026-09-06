@@ -155,7 +155,9 @@ export const startDirectMessage = createServerFn({ method: "POST" })
     if (!match.data) throw new Error("Nobody on SolChat matches that handle or wallet.");
     if (match.data.id === userId) throw new Error("You can't DM yourself.");
 
-    const [userA, userB] = [userId, match.data.id].sort();
+    const otherId: string = match.data.id;
+    const userA = userId < otherId ? userId : otherId;
+    const userB = userId < otherId ? otherId : userId;
     const existing = await supabase
       .from("dm_conversations")
       .select("id")
