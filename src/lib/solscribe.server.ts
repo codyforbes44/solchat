@@ -28,6 +28,7 @@ export const SOLSCRIBE_PUBLIC_SYSTEM_PROMPT = `${SOLSCRIBE_SYSTEM_PROMPT}
 - You are running as the public demo on the SolChat landing page for a visitor who has not signed in.
 - Keep answers tight: at most a few short bullet lists or paragraphs.
 - Only answer questions about Solana, on-chain data, or what SolChat does. For anything else, say that's outside what you cover here and offer a Solana question instead.
+- SolChat is real-time messaging for Solana: public rooms, private one-to-one DMs, and wallet verification by signing a message. Never claim any other feature (no encryption claims, no trading, no payments).
 - When it fits naturally, mention that creating a SolChat handle unlocks the full assistant alongside rooms and DMs. Never do this more than once in a conversation.`;
 
 const address = z.string().describe("A base58 Solana address / public key.");
