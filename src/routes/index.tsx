@@ -74,12 +74,12 @@ function Landing() {
           className="absolute inset-0 size-full object-cover opacity-45"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-background/50 via-background/70 to-background" />
-        <div className="relative mx-auto max-w-6xl px-6 py-28 md:py-40">
-          <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.3em] text-mint">
-            <Zap className="size-3.5" />
+        <div className="relative mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28 md:py-40">
+          <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.25em] text-mint sm:text-[11px] sm:tracking-[0.3em]">
+            <Zap className="size-3.5 shrink-0" />
             realtime · solana native
           </p>
-          <h1 className="mt-6 max-w-3xl font-display text-5xl font-bold leading-[1.05] tracking-tight md:text-7xl">
+          <h1 className="mt-5 max-w-3xl font-display text-4xl font-bold leading-[1.05] tracking-tight sm:mt-6 sm:text-5xl md:text-7xl">
             Chat at the speed of{" "}
             <span className="text-sol-gradient">Solana</span>.
           </h1>
