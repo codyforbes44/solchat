@@ -240,7 +240,7 @@ export function MessageStream({ kind, threadId, myId, title, subtitle, placehold
         )}
       </div>
 
-      <div className="border-t border-border bg-surface/60 px-5 py-4">
+      <div className="border-t border-border bg-surface/60 px-3 py-3 sm:px-5 sm:py-4">
         <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-sm border border-border bg-card px-3 py-2 focus-within:border-primary">
           <Textarea
             ref={composerRef}
