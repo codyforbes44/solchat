@@ -99,12 +99,14 @@ export const publicChatBodySchema = z.object({
               .object({ type: z.string().max(64) })
               .passthrough()
               .refine(
-                (part) =>
-                  part.type !== "text" ||
-                  (typeof (part as { text?: unknown }).text === "string" &&
-                    ((part as { text: string }).text.length <= 2000)),
+                (part) => {
+                  if (part.type !== "text") return true;
+                  const text = (part as Record<string, unknown>)["text"];
+                  return typeof text === "string" && text.length <= 2000;
+                },
                 { message: "Message is too long." },
               ),
+
           )
           .max(24),
       }),
