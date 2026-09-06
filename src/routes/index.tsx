@@ -103,6 +103,29 @@ function Landing() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
+        <div className="grid gap-8 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)] md:items-center md:gap-12">
+          <div>
+            <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.25em] text-mint">
+              <Radar className="size-3.5 shrink-0" />
+              live on-chain answers
+            </p>
+            <h2 className="mt-5 font-display text-3xl font-semibold tracking-tight md:text-4xl">
+              Ask the chain anything
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">
+              Solscribe is SolChat's on-chain analyst. Try it right here — no account needed. It
+              reads Solana live for every answer: network load and priority fees, wallet balances
+              and token holdings, a mint's biggest holders, or a full breakdown of any transaction
+              signature.
+            </p>
+          </div>
+          <PublicOracle />
+        </div>
+      </section>
+
+
+
+      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
         <div className="grid gap-px overflow-hidden rounded-sm border border-border bg-border md:grid-cols-3">
           {features.map((feature) => (
             <article key={feature.title} className="bg-card p-6 sm:p-8">
