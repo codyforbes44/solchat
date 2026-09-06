@@ -1,0 +1,249 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowUp } from "lucide-react";
+import { toast } from "sonner";
+
+import { supabase } from "@/integrations/supabase/client";
+import { Identicon } from "./Identicon";
+import { useProfiles } from "./useSolChatData";
+import { dayLabel, messageTime, shortAddress, type ChatMessage } from "@/lib/solchat";
+import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
+
+type StreamProps = {
+  kind: "room" | "dm";
+  threadId: string;
+  myId: string;
+  title: string;
+  subtitle: string;
+  placeholder: string;
+};
+
+export function MessageStream({ kind, threadId, myId, title, subtitle, placeholder }: StreamProps) {
+  const queryClient = useQueryClient();
+  const table = kind === "room" ? "room_messages" : "dm_messages";
+  const idColumn = kind === "room" ? "room_id" : "conversation_id";
+  const queryKey = ["messages", kind, threadId];
+
+  const profiles = useProfiles();
+  const [draft, setDraft] = useState("");
+  const composerRef = useRef<HTMLTextAreaElement>(null);
+  const bottomRef = useRef<HTMLDivElement>(null);
+
+  const messages = useQuery({
+    queryKey,
+    queryFn: async (): Promise<ChatMessage[]> => {
+      const { data, error } = await supabase
+        .from(table)
+        .select("id, body, created_at, sender_id")
+        .eq(idColumn, threadId)
+        .order("created_at", { ascending: true })
+        .limit(300);
+      if (error) throw new Error(error.message);
+      return data ?? [];
+    },
+  });
+
+  useEffect(() => {
+    const channel = supabase
+      .channel(`${table}:${threadId}`)
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table, filter: `${idColumn}=eq.${threadId}` },
+        (payload) => {
+          const row = payload.new as ChatMessage;
+          queryClient.setQueryData<ChatMessage[]>(queryKey, (prev) => {
+            if (!prev) return prev;
+            if (prev.some((m) => m.id === row.id)) return prev;
+            return [...prev, row];
+          });
+          void queryClient.invalidateQueries({ queryKey: ["profiles"] });
+        },
+      )
+      .subscribe();
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [table, idColumn, threadId, queryClient]);
+
+  useEffect(() => {
+    composerRef.current?.focus();
+  }, [threadId]);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ block: "end" });
+  }, [messages.data?.length, threadId]);
+
+  const send = useMutation({
+    mutationFn: async (body: string) => {
+      const payload =
+        kind === "room"
+          ? { room_id: threadId, sender_id: myId, body }
+          : { conversation_id: threadId, sender_id: myId, body };
+      const { data, error } = await supabase
+        .from(table)
+        .insert(payload)
+        .select("id, body, created_at, sender_id")
+        .maybeSingle();
+      if (error) throw new Error(error.message);
+      if (kind === "dm") {
+        await supabase
+          .from("dm_conversations")
+          .update({ last_message_at: new Date().toISOString() })
+          .eq("id", threadId);
+      }
+      return data as ChatMessage;
+    },
+    onSuccess: (row) => {
+      queryClient.setQueryData<ChatMessage[]>(queryKey, (prev) => {
+        if (!prev) return [row];
+        if (prev.some((m) => m.id === row.id)) return prev;
+        return [...prev, row];
+      });
+      void queryClient.invalidateQueries({ queryKey: ["conversations"] });
+      composerRef.current?.focus();
+    },
+    onError: (error: Error) => toast.error(error.message),
+  });
+
+  function submit() {
+    const body = draft.trim();
+    if (!body) return;
+    setDraft("");
+    send.mutate(body);
+  }
+
+  const grouped = useMemo(() => {
+    const rows = messages.data ?? [];
+    return rows.map((message, index) => {
+      const previous = rows[index - 1];
+      const sameSender = previous?.sender_id === message.sender_id;
+      const closeInTime =
+        previous &&
+        new Date(message.created_at).getTime() - new Date(previous.created_at).getTime() < 4 * 60_000;
+      const newDay = !previous || dayLabel(previous.created_at) !== dayLabel(message.created_at);
+      return { message, compact: Boolean(sameSender && closeInTime && !newDay), newDay };
+    });
+  }, [messages.data]);
+
+  return (
+    <section className="flex min-h-0 flex-1 flex-col">
+      <header className="flex items-center justify-between gap-4 border-b border-border bg-surface/60 px-5 py-3.5 backdrop-blur">
+        <div className="min-w-0">
+          <h1 className="truncate font-display text-base font-semibold text-foreground">{title}</h1>
+          <p className="truncate text-xs text-muted-foreground">{subtitle}</p>
+        </div>
+        <span className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-mint">
+          <span className="size-1.5 animate-pulse rounded-full bg-mint" />
+          live
+        </span>
+      </header>
+
+      <div className="sol-scroll min-h-0 flex-1 overflow-y-auto px-5 py-6">
+        {messages.isLoading ? (
+          <p className="font-mono text-xs text-muted-foreground">Syncing messages…</p>
+        ) : grouped.length === 0 ? (
+          <p className="mt-8 text-center text-sm text-muted-foreground">
+            Nothing here yet. Drop the first message.
+          </p>
+        ) : (
+          <div className="mx-auto flex max-w-3xl flex-col">
+            {grouped.map(({ message, compact, newDay }) => {
+              const author = profiles.data?.[message.sender_id];
+              const name = author?.display_name || author?.handle || "anon";
+              const mine = message.sender_id === myId;
+              return (
+                <div key={message.id}>
+                  {newDay ? (
+                    <div className="my-5 flex items-center gap-3">
+                      <span className="h-px flex-1 bg-border" />
+                      <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+                        {dayLabel(message.created_at)}
+                      </span>
+                      <span className="h-px flex-1 bg-border" />
+                    </div>
+                  ) : null}
+                  <div
+                    className={cn(
+                      "group flex animate-sol-rise gap-3 rounded-sm px-2 py-1 hover:bg-accent/40",
+                      compact ? "mt-0.5" : "mt-4",
+                    )}
+                  >
+                    {compact ? (
+                      <span className="w-9 shrink-0 pt-1 text-right font-mono text-[10px] text-transparent group-hover:text-muted-foreground">
+                        {messageTime(message.created_at)}
+                      </span>
+                    ) : (
+                      <Identicon id={message.sender_id} label={name} size={36} />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      {compact ? null : (
+                        <p className="flex flex-wrap items-baseline gap-2">
+                          <span
+                            className={cn(
+                              "font-display text-sm font-semibold",
+                              mine ? "text-mint" : "text-foreground",
+                            )}
+                          >
+                            {name}
+                          </span>
+                          <span className="font-mono text-[11px] text-muted-foreground">
+                            @{author?.handle ?? "unknown"}
+                          </span>
+                          {author?.wallet_address ? (
+                            <span className="rounded-sm border border-border px-1.5 font-mono text-[10px] text-primary">
+                              {shortAddress(author.wallet_address)}
+                            </span>
+                          ) : null}
+                          <span className="font-mono text-[10px] text-muted-foreground">
+                            {messageTime(message.created_at)}
+                          </span>
+                        </p>
+                      )}
+                      <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground/90">
+                        {message.body}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+            <div ref={bottomRef} />
+          </div>
+        )}
+      </div>
+
+      <div className="border-t border-border bg-surface/60 px-5 py-4">
+        <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-sm border border-border bg-card px-3 py-2 focus-within:border-primary">
+          <Textarea
+            ref={composerRef}
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                submit();
+              }
+            }}
+            rows={1}
+            placeholder={placeholder}
+            className="max-h-40 min-h-9 resize-none border-0 bg-transparent px-0 py-1.5 text-sm shadow-none focus-visible:ring-0"
+          />
+          <button
+            type="button"
+            onClick={submit}
+            disabled={!draft.trim() || send.isPending}
+            aria-label="Send message"
+            className="mb-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-sm bg-sol-gradient text-primary-foreground transition-opacity disabled:opacity-40"
+          >
+            <ArrowUp className="size-4" />
+          </button>
+        </div>
+        <p className="mx-auto mt-2 max-w-3xl font-mono text-[10px] text-muted-foreground">
+          Enter to send · Shift + Enter for a new line
+        </p>
+      </div>
+    </section>
+  );
+}
