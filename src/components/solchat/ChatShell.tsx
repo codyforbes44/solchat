@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Hash, LogOut, Menu, Settings, Wallet } from "lucide-react";
+import { Hash, LogOut, Menu, Radar, Settings, Wallet } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { ensureProfile } from "@/lib/solchat.functions";
@@ -51,6 +51,20 @@ export function ChatShell({ children }: { children: ReactNode }) {
 
   const nav = (
     <nav className="sol-scroll min-h-0 flex-1 overflow-y-auto px-2 py-4">
+      <Link
+        to="/oracle"
+        activeProps={{ className: "border-primary bg-accent text-foreground" }}
+        className="mb-5 flex items-center gap-2.5 rounded-sm border border-border bg-card px-2 py-2 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
+      >
+        <span className="grid size-6 shrink-0 place-items-center rounded-sm bg-sol-gradient">
+          <Radar className="size-3.5 text-primary-foreground" />
+        </span>
+        <span className="min-w-0 flex-1 truncate font-medium">Solscribe</span>
+        <span className="shrink-0 font-mono text-[9px] uppercase tracking-widest text-mint">
+          live
+        </span>
+      </Link>
+
       <p className="px-2 pb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
         Rooms
       </p>
