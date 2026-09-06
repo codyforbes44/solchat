@@ -33,12 +33,21 @@ export function MessageStream({ kind, threadId, myId, title, subtitle, placehold
   const messages = useQuery({
     queryKey,
     queryFn: async (): Promise<ChatMessage[]> => {
-      const { data, error } = await supabase
-        .from(table)
-        .select("id, body, created_at, sender_id")
-        .eq(idColumn, threadId)
-        .order("created_at", { ascending: true })
-        .limit(300);
+      const columns = "id, body, created_at, sender_id";
+      const { data, error } =
+        kind === "room"
+          ? await supabase
+              .from("room_messages")
+              .select(columns)
+              .eq("room_id", threadId)
+              .order("created_at", { ascending: true })
+              .limit(300)
+          : await supabase
+              .from("dm_messages")
+              .select(columns)
+              .eq("conversation_id", threadId)
+              .order("created_at", { ascending: true })
+              .limit(300);
       if (error) throw new Error(error.message);
       return data ?? [];
     },
