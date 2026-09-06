@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Gauge, Hash, Lock, Radar, Wallet, Zap } from "lucide-react";
+import { ExternalLink, Gauge, Hash, Lock, Radar, Wallet, Zap } from "lucide-react";
+
+import { EXPLORER_HOME } from "@/lib/explorer";
 
 import heroImage from "@/assets/solchat-hero.jpg";
 import { PublicOracle } from "@/components/solchat/PublicOracle";
