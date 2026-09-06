@@ -57,7 +57,9 @@ export const getMyWalletSnapshot = createServerFn({ method: "GET" })
       prices.getTokenPrices().catch(() => []),
     ]);
 
-    const bySymbolMint = new Map(prices.TRACKED_TOKENS.map((token) => [token.mint, token]));
+    const bySymbolMint = new Map<string, { symbol: string; name: string }>(
+      prices.TRACKED_TOKENS.map((token) => [token.mint as string, { symbol: token.symbol, name: token.name }]),
+    );
     const byMintQuote = new Map(quotes.map((quote) => [quote.mint, quote]));
     const solQuote = byMintQuote.get("So11111111111111111111111111111111111111112");
 
