@@ -86,15 +86,19 @@ export function MessageStream({ kind, threadId, myId, title, subtitle, placehold
 
   const send = useMutation({
     mutationFn: async (body: string) => {
-      const payload =
+      const columns = "id, body, created_at, sender_id";
+      const { data, error } =
         kind === "room"
-          ? { room_id: threadId, sender_id: myId, body }
-          : { conversation_id: threadId, sender_id: myId, body };
-      const { data, error } = await supabase
-        .from(table)
-        .insert(payload)
-        .select("id, body, created_at, sender_id")
-        .maybeSingle();
+          ? await supabase
+              .from("room_messages")
+              .insert({ room_id: threadId, sender_id: myId, body })
+              .select(columns)
+              .maybeSingle()
+          : await supabase
+              .from("dm_messages")
+              .insert({ conversation_id: threadId, sender_id: myId, body })
+              .select(columns)
+              .maybeSingle();
       if (error) throw new Error(error.message);
       if (kind === "dm") {
         await supabase
