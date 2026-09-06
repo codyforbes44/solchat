@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Hash, Lock, Wallet, Zap } from "lucide-react";
+import { Hash, Lock, Radar, Wallet, Zap } from "lucide-react";
 
 import heroImage from "@/assets/solchat-hero.jpg";
+import { PublicOracle } from "@/components/solchat/PublicOracle";
 import { SolLogo } from "@/components/solchat/SolLogo";
 
 export const Route = createFileRoute("/")({
