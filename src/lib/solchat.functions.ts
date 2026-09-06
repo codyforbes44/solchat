@@ -47,12 +47,7 @@ export const getWalletChallenge = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const nonce = crypto.randomUUID().replace(/-/g, "");
-    const { error } = await context.supabase
-      .schema("public")
-      .rpc("noop_placeholder" as never)
-      .then(() => ({ error: null as { message: string } | null }))
-      .catch(() => ({ error: null as { message: string } | null }));
-    if (error) throw new Error(error.message);
+
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await supabaseAdmin.from("wallet_nonces").delete().eq("user_id", context.userId);
