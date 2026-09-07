@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 
@@ -155,4 +156,82 @@ export const getMainnetBalanceFor = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<{ balanceSol: number }> => {
     const { getMainnetBalance } = await import("@/lib/faucet.server");
     return { balanceSol: await getMainnetBalance(data.address) };
+  });
+
+export type FaucetClaimRow = {
+  id: string;
+  address: string;
+  amountSol: number;
+  signature: string;
+  createdAt: string;
+};
+
+export type FaucetLedger = {
+  fetchedAt: string;
+  totalClaims: number;
+  totalSol: number;
+  claims24h: number;
+  sol24h: number;
+  uniqueVisitors: number;
+  poolSol: number | null;
+  configured: boolean;
+  amountSol: number;
+  dailyCapSol: number;
+  remainingTodaySol: number;
+  recent: FaucetClaimRow[];
+};
+
+/** Faucet usage overview for signed-in members: totals plus recent payouts. */
+export const getFaucetLedger = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async (): Promise<FaucetLedger> => {
+    const { getTreasuryState, FAUCET_SOL, FAUCET_DAILY_CAP_SOL } = await import(
+      "@/lib/faucet.server"
+    );
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { data, error } = await supabaseAdmin
+      .from("faucet_claims")
+      .select("id, address, amount_sol, signature, created_at, caller_key")
+      .order("created_at", { ascending: false })
+      .limit(500);
+    if (error) throw new Error(error.message);
+
+    const rows = data ?? [];
+    const dayAgo = Date.now() - 24 * 60 * 60_000;
+    const recentRows = rows.filter((row) => new Date(row.created_at).getTime() >= dayAgo);
+    const sum = (list: typeof rows) => list.reduce((total, row) => total + Number(row.amount_sol), 0);
+    const sol24h = sum(recentRows);
+
+    let poolSol: number | null = null;
+    let configured = true;
+    try {
+      poolSol = (await getTreasuryState()).balanceSol;
+    } catch {
+      configured = false;
+    }
+
+    return {
+      fetchedAt: new Date().toISOString(),
+      totalClaims: rows.length,
+      totalSol: sum(rows),
+      claims24h: recentRows.length,
+      sol24h,
+      // Distinct visitors, counted without ever exposing their network address.
+      uniqueVisitors: new Set(
+        rows.map((row) => row.caller_key).filter((key) => key && key !== "unknown"),
+      ).size,
+      poolSol,
+      configured,
+      amountSol: FAUCET_SOL,
+      dailyCapSol: FAUCET_DAILY_CAP_SOL,
+      remainingTodaySol: Math.max(0, FAUCET_DAILY_CAP_SOL - sol24h),
+      recent: rows.slice(0, 100).map((row) => ({
+        id: row.id,
+        address: row.address,
+        amountSol: Number(row.amount_sol),
+        signature: row.signature,
+        createdAt: row.created_at,
+      })),
+    };
   });
