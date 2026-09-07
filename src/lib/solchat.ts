@@ -11,7 +11,9 @@ export type ChatMessage = {
   body: string;
   created_at: string;
   sender_id: string;
+  reply_to: string | null;
 };
+
 
 export function shortAddress(address: string | null | undefined, size = 4) {
   if (!address) return "";

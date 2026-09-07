@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, Reply, X } from "lucide-react";
 import { toast } from "sonner";
+
 
 import emptyArt from "@/assets/solchat-empty.png";
 import { supabase } from "@/integrations/supabase/client";
@@ -29,13 +30,14 @@ export function MessageStream({ kind, threadId, myId, title, subtitle, placehold
 
   const profiles = useProfiles();
   const [draft, setDraft] = useState("");
+  const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   const messages = useQuery({
     queryKey,
     queryFn: async (): Promise<ChatMessage[]> => {
-      const columns = "id, body, created_at, sender_id";
+      const columns = "id, body, created_at, sender_id, reply_to";
       const { data, error } =
         kind === "room"
           ? await supabase
@@ -54,6 +56,7 @@ export function MessageStream({ kind, threadId, myId, title, subtitle, placehold
       return data ?? [];
     },
   });
+
 
   useEffect(() => {
     const channel = supabase
@@ -80,6 +83,7 @@ export function MessageStream({ kind, threadId, myId, title, subtitle, placehold
 
   useEffect(() => {
     composerRef.current?.focus();
+    setReplyTo(null);
   }, [threadId]);
 
   useEffect(() => {
@@ -87,18 +91,28 @@ export function MessageStream({ kind, threadId, myId, title, subtitle, placehold
   }, [messages.data?.length, threadId]);
 
   const send = useMutation({
-    mutationFn: async (body: string) => {
-      const columns = "id, body, created_at, sender_id";
+    mutationFn: async (input: { body: string; replyTo: string | null }) => {
+      const columns = "id, body, created_at, sender_id, reply_to";
       const { data, error } =
         kind === "room"
           ? await supabase
               .from("room_messages")
-              .insert({ room_id: threadId, sender_id: myId, body })
+              .insert({
+                room_id: threadId,
+                sender_id: myId,
+                body: input.body,
+                reply_to: input.replyTo,
+              })
               .select(columns)
               .maybeSingle()
           : await supabase
               .from("dm_messages")
-              .insert({ conversation_id: threadId, sender_id: myId, body })
+              .insert({
+                conversation_id: threadId,
+                sender_id: myId,
+                body: input.body,
+                reply_to: input.replyTo,
+              })
               .select(columns)
               .maybeSingle();
       if (error) throw new Error(error.message);
@@ -126,8 +140,20 @@ export function MessageStream({ kind, threadId, myId, title, subtitle, placehold
     const body = draft.trim();
     if (!body) return;
     setDraft("");
-    send.mutate(body);
+    send.mutate({ body, replyTo: replyTo?.id ?? null });
+    setReplyTo(null);
   }
+
+  function startReply(message: ChatMessage) {
+    setReplyTo(message);
+    composerRef.current?.focus();
+  }
+
+  const byId = useMemo(() => {
+    const map = new Map<string, ChatMessage>();
+    for (const row of messages.data ?? []) map.set(row.id, row);
+    return map;
+  }, [messages.data]);
 
   const grouped = useMemo(() => {
     const rows = messages.data ?? [];
@@ -138,9 +164,16 @@ export function MessageStream({ kind, threadId, myId, title, subtitle, placehold
         previous &&
         new Date(message.created_at).getTime() - new Date(previous.created_at).getTime() < 4 * 60_000;
       const newDay = !previous || dayLabel(previous.created_at) !== dayLabel(message.created_at);
-      return { message, compact: Boolean(sameSender && closeInTime && !newDay), newDay };
+      const compact = Boolean(sameSender && closeInTime && !newDay && !message.reply_to);
+      return { message, compact, newDay };
     });
   }, [messages.data]);
+
+  function authorName(senderId: string) {
+    const author = profiles.data?.[senderId];
+    return author?.display_name || author?.handle || "anon";
+  }
+
 
   return (
     <section className="flex min-h-0 flex-1 flex-col">
@@ -193,7 +226,7 @@ export function MessageStream({ kind, threadId, myId, title, subtitle, placehold
                   ) : null}
                   <div
                     className={cn(
-                      "group flex animate-sol-rise gap-2.5 rounded-sm px-1 py-1 hover:bg-accent/40 sm:gap-3 sm:px-2",
+                      "group relative flex animate-sol-rise gap-2.5 rounded-sm px-1 py-1 hover:bg-accent/40 sm:gap-3 sm:px-2",
                       compact ? "mt-0.5" : "mt-4",
                     )}
                   >
@@ -205,6 +238,23 @@ export function MessageStream({ kind, threadId, myId, title, subtitle, placehold
                       <Identicon id={message.sender_id} label={name} size={32} />
                     )}
                     <div className="min-w-0 flex-1">
+                      {message.reply_to ? (
+                        <div className="mb-1 flex min-w-0 items-center gap-1.5 border-l-2 border-primary/60 pl-2">
+                          <Reply className="size-3 shrink-0 text-muted-foreground" />
+                          {byId.get(message.reply_to) ? (
+                            <p className="min-w-0 truncate text-xs text-muted-foreground">
+                              <span className="font-display font-semibold text-foreground/70">
+                                {authorName(byId.get(message.reply_to)!.sender_id)}
+                              </span>{" "}
+                              {byId.get(message.reply_to)!.body}
+                            </p>
+                          ) : (
+                            <p className="text-xs italic text-muted-foreground">
+                              earlier message
+                            </p>
+                          )}
+                        </div>
+                      ) : null}
                       {compact ? null : (
                         <p className="flex flex-wrap items-baseline gap-2">
                           <span
@@ -236,7 +286,17 @@ export function MessageStream({ kind, threadId, myId, title, subtitle, placehold
                         className="text-sm leading-relaxed text-foreground/90"
                       />
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => startReply(message)}
+                      aria-label={`Reply to ${name}`}
+                      className="absolute right-1 top-1 inline-flex items-center gap-1 rounded-sm border border-border bg-card px-1.5 py-1 font-mono text-[10px] text-muted-foreground opacity-0 transition-colors hover:border-primary hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100"
+                    >
+                      <Reply className="size-3" />
+                      Reply
+                    </button>
                   </div>
+
                 </div>
               );
             })}
@@ -246,7 +306,28 @@ export function MessageStream({ kind, threadId, myId, title, subtitle, placehold
       </div>
 
       <div className="border-t border-border bg-surface/60 px-3 py-3 sm:px-5 sm:py-4">
+        {replyTo ? (
+          <div className="mx-auto mb-2 flex max-w-3xl items-center gap-2 rounded-sm border border-border border-l-2 border-l-primary bg-card px-3 py-2">
+            <Reply className="size-3.5 shrink-0 text-primary" />
+            <p className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+              Replying to{" "}
+              <span className="font-display font-semibold text-foreground/80">
+                {authorName(replyTo.sender_id)}
+              </span>{" "}
+              · {replyTo.body}
+            </p>
+            <button
+              type="button"
+              onClick={() => setReplyTo(null)}
+              aria-label="Cancel reply"
+              className="inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <X className="size-3.5" />
+            </button>
+          </div>
+        ) : null}
         <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-sm border border-border bg-card px-3 py-2 focus-within:border-primary">
+
           <Textarea
             ref={composerRef}
             value={draft}
