@@ -47,6 +47,7 @@ function DmPage() {
                 : "Private conversation"
           }
           placeholder={`Message ${name}`}
+          allowOnChain
         />
       ) : (
         <div className="flex flex-1 items-center justify-center">

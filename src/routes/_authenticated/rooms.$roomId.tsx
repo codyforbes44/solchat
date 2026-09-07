@@ -72,6 +72,7 @@ function RoomPage() {
             subtitle={room?.description ?? "Public room"}
             placeholder={`Message #${room?.name ?? "room"}`}
             onSendTokens={openPanel}
+            allowOnChain
           />
 
           <aside className="sol-scroll hidden w-72 shrink-0 overflow-y-auto border-l border-border bg-surface/40 p-3 xl:block">
