@@ -18,6 +18,8 @@ import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedWalletRouteImport } from './routes/_authenticated/wallet'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as AuthenticatedDmConversationIdRouteImport } from './routes/_authenticated/dm.$conversationId'
+import { Route as AuthenticatedForumIndexRouteImport } from './routes/_authenticated/forum.index'
+import { Route as AuthenticatedForumPostIdRouteImport } from './routes/_authenticated/forum.$postId'
 import { Route as AuthenticatedRoomsIndexRouteImport } from './routes/_authenticated/rooms.index'
 import { Route as AuthenticatedRoomsRoomIdRouteImport } from './routes/_authenticated/rooms.$roomId'
 import { Route as ApiPublicChatRouteImport } from './routes/api/public/chat'
@@ -67,6 +69,17 @@ const AuthenticatedDmConversationIdRoute =
     path: '/dm/$conversationId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedForumIndexRoute = AuthenticatedForumIndexRouteImport.update({
+  id: '/forum/',
+  path: '/forum/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedForumPostIdRoute =
+  AuthenticatedForumPostIdRouteImport.update({
+    id: '/forum/$postId',
+    path: '/forum/$postId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedRoomsIndexRoute = AuthenticatedRoomsIndexRouteImport.update({
   id: '/rooms/',
   path: '/rooms/',
@@ -93,8 +106,10 @@ export interface FileRoutesByFullPath {
   '/wallet': typeof AuthenticatedWalletRoute
   '/api/chat': typeof ApiChatRoute
   '/dm/$conversationId': typeof AuthenticatedDmConversationIdRoute
+  '/forum/$postId': typeof AuthenticatedForumPostIdRoute
   '/rooms/$roomId': typeof AuthenticatedRoomsRoomIdRoute
   '/api/public/chat': typeof ApiPublicChatRoute
+  '/forum/': typeof AuthenticatedForumIndexRoute
   '/rooms/': typeof AuthenticatedRoomsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -106,8 +121,10 @@ export interface FileRoutesByTo {
   '/wallet': typeof AuthenticatedWalletRoute
   '/api/chat': typeof ApiChatRoute
   '/dm/$conversationId': typeof AuthenticatedDmConversationIdRoute
+  '/forum/$postId': typeof AuthenticatedForumPostIdRoute
   '/rooms/$roomId': typeof AuthenticatedRoomsRoomIdRoute
   '/api/public/chat': typeof ApiPublicChatRoute
+  '/forum': typeof AuthenticatedForumIndexRoute
   '/rooms': typeof AuthenticatedRoomsIndexRoute
 }
 export interface FileRoutesById {
@@ -121,8 +138,10 @@ export interface FileRoutesById {
   '/_authenticated/wallet': typeof AuthenticatedWalletRoute
   '/api/chat': typeof ApiChatRoute
   '/_authenticated/dm/$conversationId': typeof AuthenticatedDmConversationIdRoute
+  '/_authenticated/forum/$postId': typeof AuthenticatedForumPostIdRoute
   '/_authenticated/rooms/$roomId': typeof AuthenticatedRoomsRoomIdRoute
   '/api/public/chat': typeof ApiPublicChatRoute
+  '/_authenticated/forum/': typeof AuthenticatedForumIndexRoute
   '/_authenticated/rooms/': typeof AuthenticatedRoomsIndexRoute
 }
 export interface FileRouteTypes {
@@ -136,8 +155,10 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/api/chat'
     | '/dm/$conversationId'
+    | '/forum/$postId'
     | '/rooms/$roomId'
     | '/api/public/chat'
+    | '/forum/'
     | '/rooms/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -149,8 +170,10 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/api/chat'
     | '/dm/$conversationId'
+    | '/forum/$postId'
     | '/rooms/$roomId'
     | '/api/public/chat'
+    | '/forum'
     | '/rooms'
   id:
     | '__root__'
@@ -163,8 +186,10 @@ export interface FileRouteTypes {
     | '/_authenticated/wallet'
     | '/api/chat'
     | '/_authenticated/dm/$conversationId'
+    | '/_authenticated/forum/$postId'
     | '/_authenticated/rooms/$roomId'
     | '/api/public/chat'
+    | '/_authenticated/forum/'
     | '/_authenticated/rooms/'
   fileRoutesById: FileRoutesById
 }
@@ -242,6 +267,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDmConversationIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/forum/': {
+      id: '/_authenticated/forum/'
+      path: '/forum'
+      fullPath: '/forum/'
+      preLoaderRoute: typeof AuthenticatedForumIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/forum/$postId': {
+      id: '/_authenticated/forum/$postId'
+      path: '/forum/$postId'
+      fullPath: '/forum/$postId'
+      preLoaderRoute: typeof AuthenticatedForumPostIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/rooms/': {
       id: '/_authenticated/rooms/'
       path: '/rooms'
@@ -271,7 +310,9 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedWalletRoute: typeof AuthenticatedWalletRoute
   AuthenticatedDmConversationIdRoute: typeof AuthenticatedDmConversationIdRoute
+  AuthenticatedForumPostIdRoute: typeof AuthenticatedForumPostIdRoute
   AuthenticatedRoomsRoomIdRoute: typeof AuthenticatedRoomsRoomIdRoute
+  AuthenticatedForumIndexRoute: typeof AuthenticatedForumIndexRoute
   AuthenticatedRoomsIndexRoute: typeof AuthenticatedRoomsIndexRoute
 }
 
@@ -280,7 +321,9 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedWalletRoute: AuthenticatedWalletRoute,
   AuthenticatedDmConversationIdRoute: AuthenticatedDmConversationIdRoute,
+  AuthenticatedForumPostIdRoute: AuthenticatedForumPostIdRoute,
   AuthenticatedRoomsRoomIdRoute: AuthenticatedRoomsRoomIdRoute,
+  AuthenticatedForumIndexRoute: AuthenticatedForumIndexRoute,
   AuthenticatedRoomsIndexRoute: AuthenticatedRoomsIndexRoute,
 }
 
