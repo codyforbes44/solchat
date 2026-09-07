@@ -350,6 +350,18 @@ export function MessageStream({
           </div>
         ) : null}
         <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-sm border border-border bg-card px-3 py-2 focus-within:border-primary">
+          {onSendTokens ? (
+            <button
+              type="button"
+              onClick={() => onSendTokens(replyTo?.sender_id)}
+              aria-label="Send $SOLCHAT"
+              title="Send $SOLCHAT"
+              className="mb-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-sm border border-border text-muted-foreground transition-colors hover:border-mint hover:text-mint"
+            >
+              <Coins className="size-4" />
+            </button>
+          ) : null}
+
 
           <Textarea
             ref={composerRef}
