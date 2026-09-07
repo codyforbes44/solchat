@@ -3,7 +3,7 @@ import { ExternalLink, Gauge, Hash, Lock, Radar, Wallet, Zap } from "lucide-reac
 
 import { EXPLORER_HOME } from "@/lib/explorer";
 import { ExplorerLookup } from "@/components/solchat/ExplorerLookup";
-import { DevnetFaucet } from "@/components/solchat/DevnetFaucet";
+import { SolFaucet } from "@/components/solchat/SolFaucet";
 
 import heroImage from "@/assets/solchat-hero.jpg";
 import { PublicOracle } from "@/components/solchat/PublicOracle";
@@ -147,7 +147,7 @@ function Landing() {
             </div>
 
             <ExplorerLookup className="mt-6" />
-            <DevnetFaucet className="mt-4" />
+            <SolFaucet className="mt-4" />
           </div>
           <PublicOracle />
         </div>
