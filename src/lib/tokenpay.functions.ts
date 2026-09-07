@@ -197,3 +197,18 @@ export const confirmSignature = createServerFn({ method: "POST" })
     }
     return { confirmed: false, signature: data.signature };
   });
+
+/** Fresh blockhash for a wallet-signed memo transaction (on-chain messages). */
+export const getBlockhash = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async () => {
+    const { rpc } = await import("@/lib/quicknode.server");
+    const latest = await rpc<{ value: { blockhash: string; lastValidBlockHeight: number } }>(
+      "getLatestBlockhash",
+      [{ commitment: "finalized" }],
+    );
+    return {
+      blockhash: latest.value.blockhash,
+      lastValidBlockHeight: latest.value.lastValidBlockHeight,
+    };
+  });
