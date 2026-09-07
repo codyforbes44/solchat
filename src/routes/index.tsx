@@ -42,7 +42,7 @@ const features = [
   {
     icon: Wallet,
     title: "Verified wallets",
-    body: "Sign one message with Phantom or Solflare and your address becomes part of your identity.",
+    body: "Sign one message with any Solana wallet and your address becomes part of your identity — balance and holdings included.",
   },
 ];
 
@@ -176,7 +176,7 @@ function Landing() {
               {[
                 "Create an account with your email",
                 "Pick the handle people will see",
-                "Link Phantom or Solflare to prove your address",
+                "Link any Solana wallet to prove your address",
               ].map((step, index) => (
                 <li key={step} className="flex items-start gap-3">
                   <span className="mt-0.5 font-mono text-xs text-mint">0{index + 1}</span>
