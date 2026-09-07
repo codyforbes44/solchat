@@ -29,3 +29,12 @@ export const getChainSnapshot = createServerFn({ method: "GET" }).handler(async 
     prices,
   };
 });
+
+/**
+ * Prices only — polled on a faster cadence than the chain snapshot so the
+ * dashboard's token cards track the market instead of sitting still.
+ */
+export const getLiveTokenPrices = createServerFn({ method: "GET" }).handler(async () => {
+  const { getTokenPrices } = await import("@/lib/prices.server");
+  return { fetchedAt: new Date().toISOString(), prices: await getTokenPrices() };
+});

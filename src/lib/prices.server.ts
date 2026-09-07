@@ -14,6 +14,7 @@ export const TRACKED_TOKENS = [
 ] as const;
 
 export type TokenPrice = {
+  fetchedAt?: string;
   symbol: string;
   name: string;
   mint: string;
@@ -35,6 +36,7 @@ export async function getTokenPrices(): Promise<TokenPrice[]> {
   try {
     const response = await fetch(`https://lite-api.jup.ag/price/v3?ids=${ids}`, {
       headers: { accept: "application/json" },
+      cache: "no-store",
     });
     if (response.ok) {
       quotes = (await response.json()) as Record<string, JupEntry>;
