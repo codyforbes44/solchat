@@ -1,11 +1,24 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ExternalLink, Gauge, Hash, Lock, Map as MapIcon, Radar, Wallet, Zap } from "lucide-react";
+import {
+  Droplets,
+  ExternalLink,
+  Gauge,
+  Hash,
+  Lock,
+  Map as MapIcon,
+  MessagesSquare,
+  Radar,
+  Search,
+  Wallet,
+  Zap,
+} from "lucide-react";
 
 import { EXPLORER_HOME } from "@/lib/explorer";
 import { ExplorerLookup } from "@/components/solchat/ExplorerLookup";
 import { SolFaucet } from "@/components/solchat/SolFaucet";
 
 import heroImage from "@/assets/solchat-hero.jpg";
+import { PublicHeader } from "@/components/solchat/PublicHeader";
 import { PublicOracle } from "@/components/solchat/PublicOracle";
 import { SolLogo } from "@/components/solchat/SolLogo";
 
