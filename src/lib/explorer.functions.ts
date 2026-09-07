@@ -6,8 +6,10 @@ export type PublicAccountSnapshot = {
   fetchedAt: string;
   balanceSol: number;
   solPriceUsd: number | null;
-  executable: boolean;
-  owner: string | null;
+  exists: boolean;
+  isProgram: boolean;
+  programOwner: string | null;
+  accountType: string | null;
   holdings: Array<{
     mint: string;
     symbol: string | null;
@@ -85,8 +87,10 @@ export const lookupAccount = createServerFn({ method: "POST" })
       fetchedAt: new Date().toISOString(),
       balanceSol: account.balanceSol,
       solPriceUsd: solQuote?.usdPrice ?? null,
-      executable: Boolean((account as { executable?: boolean }).executable),
-      owner: (account as { owner?: string | null }).owner ?? null,
+      exists: account.exists,
+      isProgram: account.isProgram,
+      programOwner: account.programOwner,
+      accountType: account.accountType,
       holdings,
       activity,
     };
