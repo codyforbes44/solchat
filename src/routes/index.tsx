@@ -137,7 +137,10 @@ function Landing() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
+      <section
+        id="solscribe"
+        className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16 sm:px-6 sm:py-24"
+      >
         <div className="grid gap-8 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)] md:items-center md:gap-12">
           <div>
             <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.25em] text-mint">
