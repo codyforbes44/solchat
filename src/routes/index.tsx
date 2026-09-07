@@ -255,8 +255,25 @@ function Landing() {
         </div>
       </section>
 
-      <footer className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-10 sm:px-6 sm:py-12 md:flex-row md:items-center md:justify-between">
+      <footer className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-10 sm:px-6 sm:py-12 md:flex-row md:items-center md:justify-between">
         <SolLogo size={22} />
+        <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+          <Link to="/pulse" className="transition-colors hover:text-foreground">
+            Pulse
+          </Link>
+          <Link to="/explorer" className="transition-colors hover:text-foreground">
+            Explorer
+          </Link>
+          <Link to="/roadmap" className="transition-colors hover:text-foreground">
+            Roadmap
+          </Link>
+          <Link to="/" hash="faucet" className="transition-colors hover:text-foreground">
+            Faucet
+          </Link>
+          <Link to="/auth" className="transition-colors hover:text-foreground">
+            Sign in
+          </Link>
+        </nav>
         <p className="font-mono text-[11px] text-muted-foreground">
           Built for Solana. Not affiliated with Solana Labs.
         </p>
