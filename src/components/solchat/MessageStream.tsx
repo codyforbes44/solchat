@@ -83,6 +83,7 @@ export function MessageStream({ kind, threadId, myId, title, subtitle, placehold
 
   useEffect(() => {
     composerRef.current?.focus();
+    setReplyTo(null);
   }, [threadId]);
 
   useEffect(() => {
@@ -90,18 +91,28 @@ export function MessageStream({ kind, threadId, myId, title, subtitle, placehold
   }, [messages.data?.length, threadId]);
 
   const send = useMutation({
-    mutationFn: async (body: string) => {
-      const columns = "id, body, created_at, sender_id";
+    mutationFn: async (input: { body: string; replyTo: string | null }) => {
+      const columns = "id, body, created_at, sender_id, reply_to";
       const { data, error } =
         kind === "room"
           ? await supabase
               .from("room_messages")
-              .insert({ room_id: threadId, sender_id: myId, body })
+              .insert({
+                room_id: threadId,
+                sender_id: myId,
+                body: input.body,
+                reply_to: input.replyTo,
+              })
               .select(columns)
               .maybeSingle()
           : await supabase
               .from("dm_messages")
-              .insert({ conversation_id: threadId, sender_id: myId, body })
+              .insert({
+                conversation_id: threadId,
+                sender_id: myId,
+                body: input.body,
+                reply_to: input.replyTo,
+              })
               .select(columns)
               .maybeSingle();
       if (error) throw new Error(error.message);
@@ -129,8 +140,20 @@ export function MessageStream({ kind, threadId, myId, title, subtitle, placehold
     const body = draft.trim();
     if (!body) return;
     setDraft("");
-    send.mutate(body);
+    send.mutate({ body, replyTo: replyTo?.id ?? null });
+    setReplyTo(null);
   }
+
+  function startReply(message: ChatMessage) {
+    setReplyTo(message);
+    composerRef.current?.focus();
+  }
+
+  const byId = useMemo(() => {
+    const map = new Map<string, ChatMessage>();
+    for (const row of messages.data ?? []) map.set(row.id, row);
+    return map;
+  }, [messages.data]);
 
   const grouped = useMemo(() => {
     const rows = messages.data ?? [];
@@ -141,9 +164,16 @@ export function MessageStream({ kind, threadId, myId, title, subtitle, placehold
         previous &&
         new Date(message.created_at).getTime() - new Date(previous.created_at).getTime() < 4 * 60_000;
       const newDay = !previous || dayLabel(previous.created_at) !== dayLabel(message.created_at);
-      return { message, compact: Boolean(sameSender && closeInTime && !newDay), newDay };
+      const compact = Boolean(sameSender && closeInTime && !newDay && !message.reply_to);
+      return { message, compact, newDay };
     });
   }, [messages.data]);
+
+  function authorName(senderId: string) {
+    const author = profiles.data?.[senderId];
+    return author?.display_name || author?.handle || "anon";
+  }
+
 
   return (
     <section className="flex min-h-0 flex-1 flex-col">
