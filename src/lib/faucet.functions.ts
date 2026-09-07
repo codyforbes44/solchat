@@ -46,13 +46,12 @@ export const claimDevnetSol = createServerFn({ method: "POST" })
       return await requestDevnetAirdrop(data.address);
     } catch (error) {
       const detail = error instanceof Error ? error.message : "";
-      console.error("[faucet] devnet airdrop failed:", detail);
-      if (/limit|rate|429/i.test(detail)) {
+      if (/limit|rate|429|dry/i.test(detail)) {
         throw new Error(
-          "The public devnet faucet is busy right now. Wait a minute and try again.",
+          "The public test-SOL tap has run dry for now. Try again later, or use the official faucet at faucet.solana.com.",
         );
       }
-      throw new Error("The devnet faucet couldn't send test SOL just now. Try again shortly.");
+      throw new Error("The test-SOL tap couldn't send anything just now. Try again shortly.");
     }
   });
 

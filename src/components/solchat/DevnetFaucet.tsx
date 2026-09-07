@@ -39,6 +39,18 @@ export function DevnetFaucet({ className }: { className?: string }) {
         Grab 0.1 free test SOL for any address to try balances and transactions. This is play money
         on Solana's test network — it has no value and never touches your real funds.
       </p>
+      <p className="mt-1 text-xs text-muted-foreground">
+        The shared test tap runs dry sometimes — if it does, try{" "}
+        <a
+          href="https://faucet.solana.com"
+          target="_blank"
+          rel="noreferrer"
+          className="underline decoration-dotted hover:text-foreground"
+        >
+          faucet.solana.com
+        </a>
+        .
+      </p>
 
       <form
         className="mt-4 flex flex-col gap-2 sm:flex-row"
