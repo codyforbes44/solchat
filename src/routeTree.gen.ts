@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ExplorerRouteImport } from './routes/explorer'
 import { Route as PulseRouteImport } from './routes/pulse'
+import { Route as RoadmapRouteImport } from './routes/roadmap'
 import { Route as AuthenticatedFaucetLogRouteImport } from './routes/_authenticated/faucet-log'
 import { Route as AuthenticatedOracleRouteImport } from './routes/_authenticated/oracle'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
@@ -48,6 +49,11 @@ const ExplorerRoute = ExplorerRouteImport.update({
 const PulseRoute = PulseRouteImport.update({
   id: '/pulse',
   path: '/pulse',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RoadmapRoute = RoadmapRouteImport.update({
+  id: '/roadmap',
+  path: '/roadmap',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedFaucetLogRoute = AuthenticatedFaucetLogRouteImport.update({
@@ -114,6 +120,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/explorer': typeof ExplorerRoute
   '/pulse': typeof PulseRoute
+  '/roadmap': typeof RoadmapRoute
   '/faucet-log': typeof AuthenticatedFaucetLogRoute
   '/oracle': typeof AuthenticatedOracleRoute
   '/settings': typeof AuthenticatedSettingsRoute
@@ -131,6 +138,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/explorer': typeof ExplorerRoute
   '/pulse': typeof PulseRoute
+  '/roadmap': typeof RoadmapRoute
   '/faucet-log': typeof AuthenticatedFaucetLogRoute
   '/oracle': typeof AuthenticatedOracleRoute
   '/settings': typeof AuthenticatedSettingsRoute
@@ -150,6 +158,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/explorer': typeof ExplorerRoute
   '/pulse': typeof PulseRoute
+  '/roadmap': typeof RoadmapRoute
   '/_authenticated/faucet-log': typeof AuthenticatedFaucetLogRoute
   '/_authenticated/oracle': typeof AuthenticatedOracleRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
@@ -169,6 +178,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/explorer'
     | '/pulse'
+    | '/roadmap'
     | '/faucet-log'
     | '/oracle'
     | '/settings'
@@ -186,6 +196,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/explorer'
     | '/pulse'
+    | '/roadmap'
     | '/faucet-log'
     | '/oracle'
     | '/settings'
@@ -204,6 +215,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/explorer'
     | '/pulse'
+    | '/roadmap'
     | '/_authenticated/faucet-log'
     | '/_authenticated/oracle'
     | '/_authenticated/settings'
@@ -223,6 +235,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ExplorerRoute: typeof ExplorerRoute
   PulseRoute: typeof PulseRoute
+  RoadmapRoute: typeof RoadmapRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiPublicChatRoute: typeof ApiPublicChatRoute
 }
@@ -262,6 +275,13 @@ declare module '@tanstack/react-router' {
       path: '/pulse'
       fullPath: '/pulse'
       preLoaderRoute: typeof PulseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/roadmap': {
+      id: '/roadmap'
+      path: '/roadmap'
+      fullPath: '/roadmap'
+      preLoaderRoute: typeof RoadmapRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/faucet-log': {
@@ -377,6 +397,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ExplorerRoute: ExplorerRoute,
   PulseRoute: PulseRoute,
+  RoadmapRoute: RoadmapRoute,
   ApiChatRoute: ApiChatRoute,
   ApiPublicChatRoute: ApiPublicChatRoute,
 }
