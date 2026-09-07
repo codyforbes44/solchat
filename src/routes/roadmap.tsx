@@ -11,6 +11,7 @@ import {
   type MilestoneStatus,
 } from "@/lib/roadmap";
 import { cn } from "@/lib/utils";
+import { PublicHeader } from "@/components/solchat/PublicHeader";
 
 export const Route = createFileRoute("/roadmap")({
   head: () => ({
@@ -62,6 +63,7 @@ function RoadmapPage() {
 
   return (
     <main className="min-h-dvh bg-background sol-grid">
+      <PublicHeader />
       <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
         <Link
           to="/"

@@ -1,11 +1,24 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ExternalLink, Gauge, Hash, Lock, Map as MapIcon, Radar, Wallet, Zap } from "lucide-react";
+import {
+  Droplets,
+  ExternalLink,
+  Gauge,
+  Hash,
+  Lock,
+  Map as MapIcon,
+  MessagesSquare,
+  Radar,
+  Search,
+  Wallet,
+  Zap,
+} from "lucide-react";
 
 import { EXPLORER_HOME } from "@/lib/explorer";
 import { ExplorerLookup } from "@/components/solchat/ExplorerLookup";
 import { SolFaucet } from "@/components/solchat/SolFaucet";
 
 import heroImage from "@/assets/solchat-hero.jpg";
+import { PublicHeader } from "@/components/solchat/PublicHeader";
 import { PublicOracle } from "@/components/solchat/PublicOracle";
 import { SolLogo } from "@/components/solchat/SolLogo";
 
@@ -37,7 +50,7 @@ const features = [
   {
     icon: Hash,
     title: "Public rooms",
-    body: "general, trading, dev, memes. Jump in, messages land instantly for everyone in the room.",
+    body: "general, trading, dev, memes. Messages land instantly for everyone in the room, with replies threaded to what they answer.",
   },
   {
     icon: Lock,
@@ -45,34 +58,47 @@ const features = [
     body: "One-on-one threads visible only to the two of you. Find people by handle or wallet address.",
   },
   {
+    icon: MessagesSquare,
+    title: "Forum",
+    body: "Longer posts and replies that stay put, with upvotes so the good threads rise.",
+  },
+  {
+    icon: Radar,
+    title: "Solscribe",
+    body: "An on-chain analyst in chat. Ask about network load, any wallet, a token's holders, or a transaction — answered live.",
+  },
+  {
+    icon: Gauge,
+    title: "Solana Pulse",
+    body: "Throughput, epoch progress, priority fees and token prices, refreshed straight from the chain.",
+  },
+  {
+    icon: Search,
+    title: "Address explorer",
+    body: "Paste any address or signature to see balance, holdings and recent activity without leaving SolChat.",
+  },
+  {
     icon: Wallet,
     title: "Verified wallets",
     body: "Sign one message with any Solana wallet and your address becomes part of your identity — balance and holdings included.",
+  },
+  {
+    icon: Droplets,
+    title: "SOL faucet",
+    body: "A small, real amount of SOL for newcomers so a fresh wallet can actually be tested.",
+  },
+  {
+    icon: MapIcon,
+    title: "$SOLCHAT roadmap",
+    body: "Token-gated rooms, tipping, in-chat swaps and governance — with a live countdown to what ships next.",
   },
 ];
 
 function Landing() {
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-20 border-b border-border bg-background/80 backdrop-blur">
-        <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:px-6 sm:py-4">
-          <SolLogo size={26} />
-          <div className="flex shrink-0 items-center gap-4">
-            <Link
-              to="/auth"
-              className="hidden font-mono text-xs uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground sm:inline"
-            >
-              Sign in
-            </Link>
-            <Link
-              to="/auth"
-              className="rounded-sm bg-sol-gradient px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
-            >
-              Enter SolChat
-            </Link>
-          </div>
-        </div>
-      </header>
+      <PublicHeader />
+
 
       <section className="relative overflow-hidden border-b border-border">
         <img
@@ -111,7 +137,10 @@ function Landing() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
+      <section
+        id="solscribe"
+        className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16 sm:px-6 sm:py-24"
+      >
         <div className="grid gap-8 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)] md:items-center md:gap-12">
           <div>
             <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.25em] text-mint">
@@ -154,25 +183,35 @@ function Landing() {
             </div>
 
             <ExplorerLookup className="mt-6" />
-            <SolFaucet className="mt-4" />
+            <div id="faucet" className="scroll-mt-24">
+              <SolFaucet className="mt-4" />
+            </div>
           </div>
           <PublicOracle />
         </div>
       </section>
 
-
-
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-        <div className="grid gap-px overflow-hidden rounded-sm border border-border bg-border md:grid-cols-3">
+      <section
+        id="capabilities"
+        className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16 sm:px-6 sm:py-24"
+      >
+        <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-mint">
+          everything in SolChat
+        </p>
+        <h2 className="mt-5 max-w-2xl font-display text-3xl font-semibold tracking-tight md:text-4xl">
+          Chat, on-chain data and your wallet in one place
+        </h2>
+        <div className="mt-8 grid gap-px overflow-hidden rounded-sm border border-border bg-border sm:grid-cols-2 md:grid-cols-3">
           {features.map((feature) => (
             <article key={feature.title} className="bg-card p-6 sm:p-8">
               <feature.icon className="size-5 text-primary" />
-              <h2 className="mt-5 font-display text-lg font-semibold">{feature.title}</h2>
+              <h3 className="mt-5 font-display text-lg font-semibold">{feature.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{feature.body}</p>
             </article>
           ))}
         </div>
       </section>
+
 
       <section className="border-y border-border bg-surface">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 sm:py-24 md:gap-12 md:grid-cols-2 md:items-center">
@@ -216,8 +255,25 @@ function Landing() {
         </div>
       </section>
 
-      <footer className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-10 sm:px-6 sm:py-12 md:flex-row md:items-center md:justify-between">
+      <footer className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-10 sm:px-6 sm:py-12 md:flex-row md:items-center md:justify-between">
         <SolLogo size={22} />
+        <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+          <Link to="/pulse" className="transition-colors hover:text-foreground">
+            Pulse
+          </Link>
+          <Link to="/explorer" className="transition-colors hover:text-foreground">
+            Explorer
+          </Link>
+          <Link to="/roadmap" className="transition-colors hover:text-foreground">
+            Roadmap
+          </Link>
+          <Link to="/" hash="faucet" className="transition-colors hover:text-foreground">
+            Faucet
+          </Link>
+          <Link to="/auth" className="transition-colors hover:text-foreground">
+            Sign in
+          </Link>
+        </nav>
         <p className="font-mono text-[11px] text-muted-foreground">
           Built for Solana. Not affiliated with Solana Labs.
         </p>
