@@ -30,13 +30,14 @@ export function MessageStream({ kind, threadId, myId, title, subtitle, placehold
 
   const profiles = useProfiles();
   const [draft, setDraft] = useState("");
+  const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   const messages = useQuery({
     queryKey,
     queryFn: async (): Promise<ChatMessage[]> => {
-      const columns = "id, body, created_at, sender_id";
+      const columns = "id, body, created_at, sender_id, reply_to";
       const { data, error } =
         kind === "room"
           ? await supabase
@@ -55,6 +56,7 @@ export function MessageStream({ kind, threadId, myId, title, subtitle, placehold
       return data ?? [];
     },
   });
+
 
   useEffect(() => {
     const channel = supabase
