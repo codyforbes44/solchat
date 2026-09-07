@@ -180,25 +180,35 @@ function Landing() {
             </div>
 
             <ExplorerLookup className="mt-6" />
-            <SolFaucet className="mt-4" />
+            <div id="faucet" className="scroll-mt-24">
+              <SolFaucet className="mt-4" />
+            </div>
           </div>
           <PublicOracle />
         </div>
       </section>
 
-
-
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-        <div className="grid gap-px overflow-hidden rounded-sm border border-border bg-border md:grid-cols-3">
+      <section
+        id="capabilities"
+        className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16 sm:px-6 sm:py-24"
+      >
+        <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-mint">
+          everything in SolChat
+        </p>
+        <h2 className="mt-5 max-w-2xl font-display text-3xl font-semibold tracking-tight md:text-4xl">
+          Chat, on-chain data and your wallet in one place
+        </h2>
+        <div className="mt-8 grid gap-px overflow-hidden rounded-sm border border-border bg-border sm:grid-cols-2 md:grid-cols-3">
           {features.map((feature) => (
             <article key={feature.title} className="bg-card p-6 sm:p-8">
               <feature.icon className="size-5 text-primary" />
-              <h2 className="mt-5 font-display text-lg font-semibold">{feature.title}</h2>
+              <h3 className="mt-5 font-display text-lg font-semibold">{feature.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{feature.body}</p>
             </article>
           ))}
         </div>
       </section>
+
 
       <section className="border-y border-border bg-surface">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 sm:py-24 md:gap-12 md:grid-cols-2 md:items-center">
