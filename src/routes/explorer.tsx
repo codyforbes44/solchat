@@ -11,6 +11,7 @@ import { shortAddress } from "@/lib/solchat";
 import { EXPLORER_HOME } from "@/lib/explorer";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { PublicHeader } from "@/components/solchat/PublicHeader";
 
 const searchSchema = z.object({
   address: z.string().trim().max(64).optional(),
@@ -97,6 +98,7 @@ function ExplorerPage() {
 
   return (
     <main className="sol-grid min-h-screen bg-background">
+      <PublicHeader />
       <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
         <Link
           to="/"

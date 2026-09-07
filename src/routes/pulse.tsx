@@ -6,6 +6,7 @@ import { Activity, ArrowLeft, Gauge, Radar, RefreshCw, TrendingDown, TrendingUp 
 import { getChainSnapshot, getLiveTokenPrices } from "@/lib/dashboard.functions";
 import { ExplorerLookup } from "@/components/solchat/ExplorerLookup";
 import { cn } from "@/lib/utils";
+import { PublicHeader } from "@/components/solchat/PublicHeader";
 
 export const Route = createFileRoute("/pulse")({
   head: () => ({
@@ -65,6 +66,7 @@ function PulsePage() {
 
   return (
     <main className="min-h-dvh overflow-y-auto sol-grid">
+      <PublicHeader />
       <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
         <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
