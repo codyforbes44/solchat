@@ -1,8 +1,9 @@
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Activity, ArrowLeft, Gauge, Radar, RefreshCw, TrendingDown, TrendingUp } from "lucide-react";
 
-import { getChainSnapshot } from "@/lib/dashboard.functions";
+import { getChainSnapshot, getLiveTokenPrices } from "@/lib/dashboard.functions";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/pulse")({
@@ -41,6 +42,17 @@ function PulsePage() {
     queryFn: () => getChainSnapshot(),
     refetchInterval: 15_000,
   });
+
+  const priceFeed = useQuery({
+    queryKey: ["token-prices"],
+    queryFn: () => getLiveTokenPrices(),
+    refetchInterval: 10_000,
+    refetchIntervalInBackground: false,
+  });
+
+  const prices = priceFeed.data?.prices ?? snapshot.data?.prices ?? [];
+  const priceAge = useFreshness(priceFeed.data?.fetchedAt ?? null);
+  const moves = usePriceMoves(prices);
 
   const data = snapshot.data;
   const pulse = data?.pulse;
@@ -172,10 +184,22 @@ function PulsePage() {
         </div>
 
         <section className="mt-4 rounded-sm border border-border bg-card p-5 sm:p-6">
-          <h2 className="font-display text-lg font-semibold">Token prices</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-lg font-semibold">Token prices</h2>
+            <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+              <span
+                className={cn(
+                  "size-1.5 rounded-full bg-mint",
+                  priceFeed.isFetching && "animate-ping",
+                )}
+              />
+              live · {priceAge}
+            </span>
+          </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {(data?.prices ?? []).map((token) => {
+            {prices.map((token) => {
               const up = (token.change24hPercent ?? 0) >= 0;
+              const move = moves[token.mint];
               return (
                 <div
                   key={token.mint}
@@ -185,7 +209,13 @@ function PulsePage() {
                     <span className="font-mono text-sm">{token.symbol}</span>
                     <span className="truncate text-xs text-muted-foreground">{token.name}</span>
                   </div>
-                  <p className="mt-2 font-mono text-xl">
+                  <p
+                    className={cn(
+                      "mt-2 font-mono text-xl transition-colors duration-700",
+                      move === "up" && "text-mint",
+                      move === "down" && "text-destructive",
+                    )}
+                  >
                     {token.usdPrice != null ? usd(token.usdPrice) : "—"}
                   </p>
                   <div className="mt-1 flex items-center justify-between gap-2">
@@ -270,4 +300,46 @@ function Skeleton({ lines }: { lines: number }) {
       ))}
     </div>
   );
+}
+
+/** Human "x seconds ago" label that ticks on its own so the feed looks alive. */
+function useFreshness(iso: string | null) {
+  const [, tick] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => tick((n) => n + 1), 1000);
+    return () => clearInterval(id);
+  }, []);
+  if (!iso) return "connecting…";
+  const seconds = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
+  if (seconds < 2) return "just now";
+  if (seconds < 60) return `${seconds}s ago`;
+  return `${Math.round(seconds / 60)}m ago`;
+}
+
+type Move = "up" | "down" | null;
+
+/** Flags which prices moved on the latest poll, so the number can flash. */
+function usePriceMoves(prices: { mint: string; usdPrice: number | null }[]) {
+  const previous = useRef<Record<string, number>>({});
+  const [moves, setMoves] = useState<Record<string, Move>>({});
+
+  useEffect(() => {
+    const next: Record<string, Move> = {};
+    let changed = false;
+    for (const token of prices) {
+      if (token.usdPrice == null) continue;
+      const before = previous.current[token.mint];
+      if (before != null && before !== token.usdPrice) {
+        next[token.mint] = token.usdPrice > before ? "up" : "down";
+        changed = true;
+      }
+      previous.current[token.mint] = token.usdPrice;
+    }
+    if (!changed) return;
+    setMoves(next);
+    const id = setTimeout(() => setMoves({}), 1200);
+    return () => clearTimeout(id);
+  }, [prices]);
+
+  return moves;
 }
