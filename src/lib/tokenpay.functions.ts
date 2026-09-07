@@ -50,8 +50,12 @@ export const getMyTokenWallet = createServerFn({ method: "GET" })
         headers: { accept: "application/json" },
         cache: "no-store",
       })
-        .then((response) => (response.ok ? (response.json() as Promise<Record<string, { usdPrice?: number }>>) : {}))
-        .catch(() => ({}) as Record<string, { usdPrice?: number }>),
+        .then((response) =>
+          response.ok
+            ? (response.json() as Promise<Record<string, { usdPrice?: number } | undefined>>)
+            : ({} as Record<string, { usdPrice?: number } | undefined>),
+        )
+        .catch(() => ({}) as Record<string, { usdPrice?: number } | undefined>),
     ]);
 
     const tokenBalance = tokenAccounts.value.reduce(
