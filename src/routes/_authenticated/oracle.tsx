@@ -6,6 +6,7 @@ import ReactMarkdown from "react-markdown";
 import { Activity, ArrowUp, Radar, Sparkles, TriangleAlert } from "lucide-react";
 
 import { Textarea } from "@/components/ui/textarea";
+import { supabase } from "@/integrations/supabase/client";
 import { linkifyChainRefs } from "@/lib/explorer";
 import { cn } from "@/lib/utils";
 
@@ -35,6 +36,8 @@ const SUGGESTIONS = [
   "How busy is Solana right now?",
   "What are priority fees looking like — good time to send?",
   "Break down the last 5 transactions for an address I give you",
+  "What's in my wallet right now?",
+  "What are my last transactions?",
   "Who are the biggest holders of a token mint?",
 ];
 
@@ -46,13 +49,31 @@ const TOOL_LABELS: Record<string, string> = {
   tokenOverview: "Reading token mint",
   tokenHoldings: "Reading token holdings",
   priorityFees: "Sampling priority fees",
+  myWalletOverview: "Reading your wallet balance",
+  myWalletHoldings: "Reading your token holdings",
+  myWalletActivity: "Reading your recent transactions",
 };
 
 function OraclePage() {
   const [input, setInput] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
 
-  const transport = useMemo(() => new DefaultChatTransport({ api: "/api/chat" }), []);
+  // The endpoint reads the caller's linked wallet from this token, so it can
+  // answer "what's in my wallet" without being told an address.
+  const transport = useMemo(
+    () =>
+      new DefaultChatTransport({
+        api: "/api/chat",
+        fetch: async (input, init) => {
+          const { data } = await supabase.auth.getSession();
+          const headers = new Headers(init?.headers);
+          const token = data.session?.access_token;
+          if (token) headers.set("Authorization", `Bearer ${token}`);
+          return fetch(input, { ...init, headers });
+        },
+      }),
+    [],
+  );
   const { messages, sendMessage, status, error } = useChat({ transport });
 
   const busy = status === "submitted" || status === "streaming";
