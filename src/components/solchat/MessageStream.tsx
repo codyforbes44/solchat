@@ -226,7 +226,7 @@ export function MessageStream({ kind, threadId, myId, title, subtitle, placehold
                   ) : null}
                   <div
                     className={cn(
-                      "group flex animate-sol-rise gap-2.5 rounded-sm px-1 py-1 hover:bg-accent/40 sm:gap-3 sm:px-2",
+                      "group relative flex animate-sol-rise gap-2.5 rounded-sm px-1 py-1 hover:bg-accent/40 sm:gap-3 sm:px-2",
                       compact ? "mt-0.5" : "mt-4",
                     )}
                   >
@@ -238,6 +238,23 @@ export function MessageStream({ kind, threadId, myId, title, subtitle, placehold
                       <Identicon id={message.sender_id} label={name} size={32} />
                     )}
                     <div className="min-w-0 flex-1">
+                      {message.reply_to ? (
+                        <div className="mb-1 flex min-w-0 items-center gap-1.5 border-l-2 border-primary/60 pl-2">
+                          <Reply className="size-3 shrink-0 text-muted-foreground" />
+                          {byId.get(message.reply_to) ? (
+                            <p className="min-w-0 truncate text-xs text-muted-foreground">
+                              <span className="font-display font-semibold text-foreground/70">
+                                {authorName(byId.get(message.reply_to)!.sender_id)}
+                              </span>{" "}
+                              {byId.get(message.reply_to)!.body}
+                            </p>
+                          ) : (
+                            <p className="text-xs italic text-muted-foreground">
+                              earlier message
+                            </p>
+                          )}
+                        </div>
+                      ) : null}
                       {compact ? null : (
                         <p className="flex flex-wrap items-baseline gap-2">
                           <span
@@ -269,7 +286,17 @@ export function MessageStream({ kind, threadId, myId, title, subtitle, placehold
                         className="text-sm leading-relaxed text-foreground/90"
                       />
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => startReply(message)}
+                      aria-label={`Reply to ${name}`}
+                      className="absolute right-1 top-1 inline-flex items-center gap-1 rounded-sm border border-border bg-card px-1.5 py-1 font-mono text-[10px] text-muted-foreground opacity-0 transition-colors hover:border-primary hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100"
+                    >
+                      <Reply className="size-3" />
+                      Reply
+                    </button>
                   </div>
+
                 </div>
               );
             })}
