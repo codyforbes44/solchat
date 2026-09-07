@@ -12,6 +12,7 @@ import {
 } from "@/lib/roadmap";
 import { cn } from "@/lib/utils";
 import { PublicHeader } from "@/components/solchat/PublicHeader";
+import { TokenCard } from "@/components/solchat/TokenCard";
 
 export const Route = createFileRoute("/roadmap")({
   head: () => ({
@@ -86,6 +87,8 @@ function RoadmapPage() {
             </p>
           </div>
         </header>
+
+        <TokenCard className="mt-8" />
 
         <section className="mt-8 rounded-sm border border-border bg-card p-5">
           <div className="flex items-center justify-between gap-3">
