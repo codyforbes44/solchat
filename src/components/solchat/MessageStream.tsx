@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, Reply, X } from "lucide-react";
 import { toast } from "sonner";
+
 
 import emptyArt from "@/assets/solchat-empty.png";
 import { supabase } from "@/integrations/supabase/client";
