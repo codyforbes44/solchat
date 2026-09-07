@@ -296,15 +296,28 @@ export function MessageStream({
                         className="text-sm leading-relaxed text-foreground/90"
                       />
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => startReply(message)}
-                      aria-label={`Reply to ${name}`}
-                      className="absolute right-1 top-1 inline-flex items-center gap-1 rounded-sm border border-border bg-card px-1.5 py-1 font-mono text-[10px] text-muted-foreground opacity-0 transition-colors hover:border-primary hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100"
-                    >
-                      <Reply className="size-3" />
-                      Reply
-                    </button>
+                    <div className="absolute right-1 top-1 flex items-center gap-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+                      {onSendTokens && !mine && author?.wallet_address ? (
+                        <button
+                          type="button"
+                          onClick={() => onSendTokens(message.sender_id)}
+                          aria-label={`Send $SOLCHAT to ${name}`}
+                          className="inline-flex items-center gap-1 rounded-sm border border-border bg-card px-1.5 py-1 font-mono text-[10px] text-muted-foreground transition-colors hover:border-mint hover:text-mint"
+                        >
+                          <Coins className="size-3" />
+                          Send
+                        </button>
+                      ) : null}
+                      <button
+                        type="button"
+                        onClick={() => startReply(message)}
+                        aria-label={`Reply to ${name}`}
+                        className="inline-flex items-center gap-1 rounded-sm border border-border bg-card px-1.5 py-1 font-mono text-[10px] text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
+                      >
+                        <Reply className="size-3" />
+                        Reply
+                      </button>
+                    </div>
                   </div>
 
                 </div>
