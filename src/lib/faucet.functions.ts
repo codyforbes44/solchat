@@ -46,6 +46,7 @@ export const claimDevnetSol = createServerFn({ method: "POST" })
       return await requestDevnetAirdrop(data.address);
     } catch (error) {
       const detail = error instanceof Error ? error.message : "";
+      console.error("[faucet] devnet airdrop failed:", detail);
       if (/limit|rate|429/i.test(detail)) {
         throw new Error(
           "The public devnet faucet is busy right now. Wait a minute and try again.",
