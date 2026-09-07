@@ -90,6 +90,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content: "SolChat is real-time messaging for Solana: public rooms, private DMs, wallet identity.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "SolChat" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [

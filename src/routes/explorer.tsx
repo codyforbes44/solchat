@@ -33,7 +33,11 @@ export const Route = createFileRoute("/explorer")({
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:url", content: "https://solchat.live/explorer" },
+      { property: "og:image", content: "https://solchat.live/og-image.jpg" },
+      { name: "twitter:image", content: "https://solchat.live/og-image.jpg" },
     ],
+    links: [{ rel: "canonical", href: "https://solchat.live/explorer" }],
   }),
   component: ExplorerPage,
 });
