@@ -20,9 +20,19 @@ type StreamProps = {
   title: string;
   subtitle: string;
   placeholder: string;
+  /** Opens the token panel, optionally aimed at one member. */
+  onSendTokens?: (recipientId?: string) => void;
 };
 
-export function MessageStream({ kind, threadId, myId, title, subtitle, placeholder }: StreamProps) {
+export function MessageStream({
+  kind,
+  threadId,
+  myId,
+  title,
+  subtitle,
+  placeholder,
+  onSendTokens,
+}: StreamProps) {
   const queryClient = useQueryClient();
   const table = kind === "room" ? "room_messages" : "dm_messages";
   const idColumn = kind === "room" ? "room_id" : "conversation_id";
