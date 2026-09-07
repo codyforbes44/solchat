@@ -6,6 +6,7 @@ import {
   ComputeBudgetProgram,
   PublicKey,
   Transaction,
+  TransactionInstruction,
   VersionedTransaction,
 } from "@solana/web3.js";
 import {
@@ -72,6 +73,35 @@ export async function sendSolchatTransfer(input: {
     ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 20_000 }),
     createAssociatedTokenAccountIdempotentInstruction(owner, destinationAta, recipient, mint),
     createTransferCheckedInstruction(sourceAta, mint, destinationAta, owner, rawAmount, input.decimals),
+  );
+
+  const { signature } = await provider.signAndSendTransaction!(transaction);
+  return { signature, address };
+}
+
+const MEMO_PROGRAM_ID = new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr");
+
+/** Writes a message permanently to Solana as a memo transaction. */
+export async function postOnChainMemo(input: {
+  text: string;
+  blockhash: string;
+  lastValidBlockHeight: number;
+}) {
+  const { provider, address } = await connectedProvider();
+  const owner = new PublicKey(address);
+  const payload = new TextEncoder().encode(input.text.slice(0, 500));
+
+  const transaction = new Transaction({
+    feePayer: owner,
+    blockhash: input.blockhash,
+    lastValidBlockHeight: input.lastValidBlockHeight,
+  }).add(
+    ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 20_000 }),
+    new TransactionInstruction({
+      programId: MEMO_PROGRAM_ID,
+      keys: [{ pubkey: owner, isSigner: true, isWritable: false }],
+      data: Buffer.from(payload),
+    }),
   );
 
   const { signature } = await provider.signAndSendTransaction!(transaction);

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowUp, Coins, Reply, X } from "lucide-react";
+import { Anchor, ArrowUp, Coins, Reply, X } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 
 
@@ -12,6 +13,7 @@ import { useProfiles } from "./useSolChatData";
 import { dayLabel, messageTime, shortAddress, type ChatMessage } from "@/lib/solchat";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { confirmSignature, getBlockhash } from "@/lib/tokenpay.functions";
 
 type StreamProps = {
   kind: "room" | "dm";
@@ -22,6 +24,8 @@ type StreamProps = {
   placeholder: string;
   /** Opens the token panel, optionally aimed at one member. */
   onSendTokens?: (recipientId?: string) => void;
+  /** Lets members write a message permanently to Solana as a memo transaction. */
+  allowOnChain?: boolean;
 };
 
 export function MessageStream({
@@ -32,6 +36,7 @@ export function MessageStream({
   subtitle,
   placeholder,
   onSendTokens,
+  allowOnChain = false,
 }: StreamProps) {
   const queryClient = useQueryClient();
   const table = kind === "room" ? "room_messages" : "dm_messages";
@@ -41,6 +46,9 @@ export function MessageStream({
   const profiles = useProfiles();
   const [draft, setDraft] = useState("");
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
+  const [anchorOnChain, setAnchorOnChain] = useState(false);
+  const fetchBlockhash = useServerFn(getBlockhash);
+  const confirm = useServerFn(confirmSignature);
   const composerRef = useRef<HTMLTextAreaElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -101,7 +109,18 @@ export function MessageStream({
   }, [messages.data?.length, threadId]);
 
   const send = useMutation({
-    mutationFn: async (input: { body: string; replyTo: string | null }) => {
+    mutationFn: async (input: { body: string; replyTo: string | null; anchor: boolean }) => {
+      let body = input.body;
+      if (input.anchor) {
+        const { postOnChainMemo } = await import("@/lib/solanaTx");
+        const context = await fetchBlockhash();
+        const { signature } = await postOnChainMemo({ text: input.body, ...context });
+        const result = await confirm({ data: { signature } });
+        body = `${input.body}\n\nWritten on-chain · ${signature}`;
+        toast.success(
+          result.confirmed ? "Message written to Solana." : "Sent to Solana — still confirming.",
+        );
+      }
       const columns = "id, body, created_at, sender_id, reply_to";
       const { data, error } =
         kind === "room"
@@ -110,7 +129,7 @@ export function MessageStream({
               .insert({
                 room_id: threadId,
                 sender_id: myId,
-                body: input.body,
+                body,
                 reply_to: input.replyTo,
               })
               .select(columns)
@@ -120,7 +139,7 @@ export function MessageStream({
               .insert({
                 conversation_id: threadId,
                 sender_id: myId,
-                body: input.body,
+                body,
                 reply_to: input.replyTo,
               })
               .select(columns)
@@ -150,7 +169,7 @@ export function MessageStream({
     const body = draft.trim();
     if (!body) return;
     setDraft("");
-    send.mutate({ body, replyTo: replyTo?.id ?? null });
+    send.mutate({ body, replyTo: replyTo?.id ?? null, anchor: anchorOnChain });
     setReplyTo(null);
   }
 
@@ -362,6 +381,23 @@ export function MessageStream({
             </button>
           ) : null}
 
+          {allowOnChain ? (
+            <button
+              type="button"
+              onClick={() => setAnchorOnChain((previous) => !previous)}
+              aria-pressed={anchorOnChain}
+              aria-label="Write this message on-chain"
+              title="Write this message on-chain"
+              className={cn(
+                "mb-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-sm border transition-colors",
+                anchorOnChain
+                  ? "border-primary bg-primary/10 text-primary"
+                  : "border-border text-muted-foreground hover:border-primary hover:text-primary",
+              )}
+            >
+              <Anchor className="size-4" />
+            </button>
+          ) : null}
 
           <Textarea
             ref={composerRef}
@@ -388,7 +424,11 @@ export function MessageStream({
           </button>
         </div>
         <p className="mx-auto mt-2 max-w-3xl font-mono text-[10px] text-muted-foreground">
-          Enter to send · Shift + Enter for a new line
+          {send.isPending && anchorOnChain
+            ? "Approve the transaction in your wallet…"
+            : anchorOnChain
+              ? "On-chain mode · your wallet signs a memo transaction and the signature is attached"
+              : "Enter to send · Shift + Enter for a new line"}
         </p>
       </div>
     </section>

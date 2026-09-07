@@ -9,6 +9,8 @@ export type Milestone = {
   target: string;
   summary: string;
   items: string[];
+  /** Set when a phase has actually shipped, regardless of its target date. */
+  status?: MilestoneStatus;
 };
 
 /**
@@ -28,6 +30,22 @@ export const ROADMAP: Milestone[] = [
       "Direct messages between members",
       "Link any Solana wallet by signing a message",
       "Explorer links on every address and signature",
+    ],
+  },
+  {
+    id: "phase-1-5",
+    phase: "Phase 1.5",
+    title: "Wallet-native chat, on-chain",
+    window: "Q3 2026",
+    target: "2026-09-07",
+    status: "shipped",
+    summary:
+      "Delivered: messages can be written permanently to Solana, and $SOLCHAT moves inside the conversation.",
+    items: [
+      "Write any message to Solana as a signed memo transaction",
+      "Confirmed messages carry their transaction signature and explorer link",
+      "Live SOL and $SOLCHAT balances beside every room",
+      "Send $SOLCHAT to a member from a message, and swap in-room via Jupiter",
     ],
   },
   {
@@ -90,6 +108,7 @@ export const ROADMAP: Milestone[] = [
 
 /** Works out status per milestone from today's date; the first unfinished one is "next". */
 export function statusFor(milestone: Milestone, now: Date, firstOpenId: string | null): MilestoneStatus {
+  if (milestone.status) return milestone.status;
   const done = new Date(milestone.target).getTime() <= now.getTime();
   if (done) return "shipped";
   if (milestone.id === firstOpenId) return "building";
@@ -97,11 +116,17 @@ export function statusFor(milestone: Milestone, now: Date, firstOpenId: string |
 }
 
 export function firstOpenMilestone(now: Date): Milestone | null {
-  return ROADMAP.find((entry) => new Date(entry.target).getTime() > now.getTime()) ?? null;
+  return (
+    ROADMAP.find(
+      (entry) => entry.status !== "shipped" && new Date(entry.target).getTime() > now.getTime(),
+    ) ?? null
+  );
 }
 
 export function progressFor(now: Date) {
-  const shipped = ROADMAP.filter((entry) => new Date(entry.target).getTime() <= now.getTime()).length;
+  const shipped = ROADMAP.filter(
+    (entry) => entry.status === "shipped" || new Date(entry.target).getTime() <= now.getTime(),
+  ).length;
   return { shipped, total: ROADMAP.length, percent: Math.round((shipped / ROADMAP.length) * 100) };
 }
 
