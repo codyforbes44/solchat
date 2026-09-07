@@ -24,7 +24,11 @@ export const Route = createFileRoute("/")({
         content:
           "Public rooms, private DMs and verified wallet identity. SolChat is real-time messaging built for the Solana community.",
       },
+      { property: "og:url", content: "https://solchat.live/" },
+      { property: "og:image", content: "https://solchat.live/og-image.jpg" },
+      { name: "twitter:image", content: "https://solchat.live/og-image.jpg" },
     ],
+    links: [{ rel: "canonical", href: "https://solchat.live/" }],
   }),
   component: Landing,
 });

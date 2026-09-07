@@ -22,7 +22,11 @@ export const Route = createFileRoute("/auth")({
         property: "og:description",
         content: "Create a SolChat account or sign in to join public rooms and private DMs.",
       },
+      { property: "og:url", content: "https://solchat.live/auth" },
+      { property: "og:image", content: "https://solchat.live/og-image.jpg" },
+      { name: "twitter:image", content: "https://solchat.live/og-image.jpg" },
     ],
+    links: [{ rel: "canonical", href: "https://solchat.live/auth" }],
   }),
   component: AuthPage,
 });

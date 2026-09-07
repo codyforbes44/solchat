@@ -24,7 +24,11 @@ export const Route = createFileRoute("/pulse")({
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:url", content: "https://solchat.live/pulse" },
+      { property: "og:image", content: "https://solchat.live/og-image.jpg" },
+      { name: "twitter:image", content: "https://solchat.live/og-image.jpg" },
     ],
+    links: [{ rel: "canonical", href: "https://solchat.live/pulse" }],
   }),
   component: PulsePage,
 });
