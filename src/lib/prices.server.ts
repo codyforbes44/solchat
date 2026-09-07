@@ -14,7 +14,6 @@ export const TRACKED_TOKENS = [
 ] as const;
 
 export type TokenPrice = {
-  fetchedAt?: string;
   symbol: string;
   name: string;
   mint: string;
