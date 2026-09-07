@@ -88,6 +88,17 @@ export function ChatShell({ children }: { children: ReactNode }) {
         <span className="min-w-0 flex-1 truncate font-medium">Your wallet</span>
       </Link>
 
+      <Link
+        to="/forum"
+        activeProps={{ className: "border-primary bg-accent text-foreground" }}
+        className="mb-5 flex items-center gap-2.5 rounded-sm border border-border bg-card px-2 py-2 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
+      >
+        <span className="grid size-6 shrink-0 place-items-center rounded-sm border border-border">
+          <MessagesSquare className="size-3.5 text-primary" />
+        </span>
+        <span className="min-w-0 flex-1 truncate font-medium">Forum</span>
+      </Link>
+
       <p className="px-2 pb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
         Rooms
       </p>
