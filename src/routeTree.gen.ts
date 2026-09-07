@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ExplorerRouteImport } from './routes/explorer'
 import { Route as PulseRouteImport } from './routes/pulse'
+import { Route as AuthenticatedFaucetLogRouteImport } from './routes/_authenticated/faucet-log'
 import { Route as AuthenticatedOracleRouteImport } from './routes/_authenticated/oracle'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedWalletRouteImport } from './routes/_authenticated/wallet'
@@ -48,6 +49,11 @@ const PulseRoute = PulseRouteImport.update({
   id: '/pulse',
   path: '/pulse',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedFaucetLogRoute = AuthenticatedFaucetLogRouteImport.update({
+  id: '/faucet-log',
+  path: '/faucet-log',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedOracleRoute = AuthenticatedOracleRouteImport.update({
   id: '/oracle',
@@ -108,6 +114,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/explorer': typeof ExplorerRoute
   '/pulse': typeof PulseRoute
+  '/faucet-log': typeof AuthenticatedFaucetLogRoute
   '/oracle': typeof AuthenticatedOracleRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/wallet': typeof AuthenticatedWalletRoute
@@ -124,6 +131,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/explorer': typeof ExplorerRoute
   '/pulse': typeof PulseRoute
+  '/faucet-log': typeof AuthenticatedFaucetLogRoute
   '/oracle': typeof AuthenticatedOracleRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/wallet': typeof AuthenticatedWalletRoute
@@ -142,6 +150,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/explorer': typeof ExplorerRoute
   '/pulse': typeof PulseRoute
+  '/_authenticated/faucet-log': typeof AuthenticatedFaucetLogRoute
   '/_authenticated/oracle': typeof AuthenticatedOracleRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/wallet': typeof AuthenticatedWalletRoute
@@ -160,6 +169,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/explorer'
     | '/pulse'
+    | '/faucet-log'
     | '/oracle'
     | '/settings'
     | '/wallet'
@@ -176,6 +186,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/explorer'
     | '/pulse'
+    | '/faucet-log'
     | '/oracle'
     | '/settings'
     | '/wallet'
@@ -193,6 +204,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/explorer'
     | '/pulse'
+    | '/_authenticated/faucet-log'
     | '/_authenticated/oracle'
     | '/_authenticated/settings'
     | '/_authenticated/wallet'
@@ -251,6 +263,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/pulse'
       preLoaderRoute: typeof PulseRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/faucet-log': {
+      id: '/_authenticated/faucet-log'
+      path: '/faucet-log'
+      fullPath: '/faucet-log'
+      preLoaderRoute: typeof AuthenticatedFaucetLogRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/oracle': {
       id: '/_authenticated/oracle'
@@ -326,6 +345,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedFaucetLogRoute: typeof AuthenticatedFaucetLogRoute
   AuthenticatedOracleRoute: typeof AuthenticatedOracleRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedWalletRoute: typeof AuthenticatedWalletRoute
@@ -337,6 +357,7 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedFaucetLogRoute: AuthenticatedFaucetLogRoute,
   AuthenticatedOracleRoute: AuthenticatedOracleRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedWalletRoute: AuthenticatedWalletRoute,
