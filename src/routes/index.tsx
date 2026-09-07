@@ -21,6 +21,7 @@ import heroImage from "@/assets/solchat-hero.jpg";
 import { PublicHeader } from "@/components/solchat/PublicHeader";
 import { PublicOracle } from "@/components/solchat/PublicOracle";
 import { SolLogo } from "@/components/solchat/SolLogo";
+import { TokenCard } from "@/components/solchat/TokenCard";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -180,6 +181,10 @@ function Landing() {
                 <ExternalLink className="size-4 text-primary" />
                 Open Solana Explorer
               </a>
+            </div>
+
+            <div id="token" className="scroll-mt-24">
+              <TokenCard className="mt-6" />
             </div>
 
             <ExplorerLookup className="mt-6" />
