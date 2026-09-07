@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowUp, Reply, X } from "lucide-react";
+import { ArrowUp, Coins, Reply, X } from "lucide-react";
 import { toast } from "sonner";
 
 
