@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Droplets, Gauge, Hash, LogOut, Menu, MessagesSquare, Radar, Settings, Wallet } from "lucide-react";
+import { Droplets, Gauge, Map as MapIcon, Hash, LogOut, Menu, MessagesSquare, Radar, Settings, Wallet } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { ensureProfile } from "@/lib/solchat.functions";
