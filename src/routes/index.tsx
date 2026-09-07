@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ExternalLink, Gauge, Hash, Lock, Radar, Wallet, Zap } from "lucide-react";
+import { ExternalLink, Gauge, Hash, Lock, Map as MapIcon, Radar, Wallet, Zap } from "lucide-react";
 
 import { EXPLORER_HOME } from "@/lib/explorer";
 import { ExplorerLookup } from "@/components/solchat/ExplorerLookup";
