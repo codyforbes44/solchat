@@ -135,6 +135,13 @@ function Landing() {
                 <Gauge className="size-4 text-primary" />
                 Open the live Solana Pulse dashboard
               </Link>
+              <Link
+                to="/roadmap"
+                className="inline-flex items-center gap-2 rounded-sm border border-border bg-card px-3 py-2 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
+              >
+                <MapIcon className="size-4 text-primary" />
+                See the $SOLCHAT roadmap
+              </Link>
               <a
                 href={EXPLORER_HOME}
                 target="_blank"
