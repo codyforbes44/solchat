@@ -92,6 +92,33 @@ export type Database = {
           },
         ]
       }
+      faucet_claims: {
+        Row: {
+          address: string
+          amount_sol: number
+          caller_key: string | null
+          created_at: string
+          id: string
+          signature: string
+        }
+        Insert: {
+          address: string
+          amount_sol: number
+          caller_key?: string | null
+          created_at?: string
+          id?: string
+          signature: string
+        }
+        Update: {
+          address?: string
+          amount_sol?: number
+          caller_key?: string | null
+          created_at?: string
+          id?: string
+          signature?: string
+        }
+        Relationships: []
+      }
       forum_post_votes: {
         Row: {
           created_at: string
