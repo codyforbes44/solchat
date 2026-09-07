@@ -306,7 +306,28 @@ export function MessageStream({ kind, threadId, myId, title, subtitle, placehold
       </div>
 
       <div className="border-t border-border bg-surface/60 px-3 py-3 sm:px-5 sm:py-4">
+        {replyTo ? (
+          <div className="mx-auto mb-2 flex max-w-3xl items-center gap-2 rounded-sm border border-border border-l-2 border-l-primary bg-card px-3 py-2">
+            <Reply className="size-3.5 shrink-0 text-primary" />
+            <p className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+              Replying to{" "}
+              <span className="font-display font-semibold text-foreground/80">
+                {authorName(replyTo.sender_id)}
+              </span>{" "}
+              · {replyTo.body}
+            </p>
+            <button
+              type="button"
+              onClick={() => setReplyTo(null)}
+              aria-label="Cancel reply"
+              className="inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <X className="size-3.5" />
+            </button>
+          </div>
+        ) : null}
         <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-sm border border-border bg-card px-3 py-2 focus-within:border-primary">
+
           <Textarea
             ref={composerRef}
             value={draft}
