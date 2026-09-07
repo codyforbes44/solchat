@@ -59,6 +59,7 @@ export type Database = {
           conversation_id: string
           created_at: string
           id: string
+          reply_to: string | null
           sender_id: string
         }
         Insert: {
@@ -66,6 +67,7 @@ export type Database = {
           conversation_id: string
           created_at?: string
           id?: string
+          reply_to?: string | null
           sender_id: string
         }
         Update: {
@@ -73,6 +75,7 @@ export type Database = {
           conversation_id?: string
           created_at?: string
           id?: string
+          reply_to?: string | null
           sender_id?: string
         }
         Relationships: [
@@ -81,6 +84,13 @@ export type Database = {
             columns: ["conversation_id"]
             isOneToOne: false
             referencedRelation: "dm_conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dm_messages_reply_to_fkey"
+            columns: ["reply_to"]
+            isOneToOne: false
+            referencedRelation: "dm_messages"
             referencedColumns: ["id"]
           },
           {
@@ -297,6 +307,7 @@ export type Database = {
           body: string
           created_at: string
           id: string
+          reply_to: string | null
           room_id: string
           sender_id: string
         }
@@ -304,6 +315,7 @@ export type Database = {
           body: string
           created_at?: string
           id?: string
+          reply_to?: string | null
           room_id: string
           sender_id: string
         }
@@ -311,10 +323,18 @@ export type Database = {
           body?: string
           created_at?: string
           id?: string
+          reply_to?: string | null
           room_id?: string
           sender_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "room_messages_reply_to_fkey"
+            columns: ["reply_to"]
+            isOneToOne: false
+            referencedRelation: "room_messages"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "room_messages_room_id_fkey"
             columns: ["room_id"]
