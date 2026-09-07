@@ -165,7 +165,7 @@ function SettingsPage() {
             ) : (
               <div className="mt-4">
                 <p className="text-sm text-muted-foreground">
-                  Link Phantom or Solflare to prove your address. You'll sign a one-time message —
+                  Link any Solana wallet — Phantom, Solflare, Backpack and friends — to prove your address. You'll sign a one-time message —
                   no transaction, no fee.
                 </p>
                 <Button

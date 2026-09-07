@@ -78,6 +78,79 @@ export const solscribeTools = {
   }),
 };
 
+/**
+ * Tools bound to the signed-in user's own linked wallet. The address is never
+ * taken from the conversation — it comes from their verified profile.
+ */
+export function createViewerWalletTools(walletAddress: string) {
+  return {
+    myWalletOverview: tool({
+      description:
+        "The signed-in user's own linked wallet: SOL balance, USD value of that balance, and account details. Use this whenever they say 'my wallet', 'my balance', 'my SOL'.",
+      inputSchema: z.object({}),
+      execute: async () => {
+        const { getTokenPrices } = await import("@/lib/prices.server");
+        const [account, quotes] = await Promise.all([
+          getAccountOverview(walletAddress),
+          getTokenPrices().catch(() => []),
+        ]);
+        const sol = quotes.find(
+          (quote) => quote.mint === "So11111111111111111111111111111111111111112",
+        );
+        return {
+          ...account,
+          solPriceUsd: sol?.usdPrice ?? null,
+          balanceUsd: sol?.usdPrice != null ? sol.usdPrice * account.balanceSol : null,
+        };
+      },
+    }),
+    myWalletHoldings: tool({
+      description:
+        "SPL tokens held by the signed-in user's own linked wallet, priced in USD where a quote exists. Use for 'my holdings', 'my tokens', 'what am I holding'.",
+      inputSchema: z.object({}),
+      execute: async () => {
+        const { getTokenPrices, TRACKED_TOKENS } = await import("@/lib/prices.server");
+        const [tokens, quotes] = await Promise.all([
+          getTokenHoldings(walletAddress),
+          getTokenPrices().catch(() => []),
+        ]);
+        const meta = new Map(TRACKED_TOKENS.map((token) => [token.mint as string, token]));
+        const byMint = new Map(quotes.map((quote) => [quote.mint, quote]));
+        return tokens.map((token) => {
+          const usdPrice = byMint.get(token.mint)?.usdPrice ?? null;
+          return {
+            ...token,
+            symbol: meta.get(token.mint)?.symbol ?? null,
+            name: meta.get(token.mint)?.name ?? null,
+            usdPrice,
+            valueUsd: usdPrice != null && token.amount != null ? usdPrice * token.amount : null,
+          };
+        });
+      },
+    }),
+    myWalletActivity: tool({
+      description:
+        "Most recent transactions for the signed-in user's own linked wallet, newest first. Use for 'my last transactions', 'what did I just do'.",
+      inputSchema: z.object({
+        limit: z.number().describe("How many signatures to fetch, 1-25."),
+      }),
+      execute: async ({ limit }) =>
+        getRecentActivity(walletAddress, Math.min(Math.max(limit, 1), 25)),
+    }),
+  };
+}
+
+/** System prompt tuned to whether the caller has a wallet linked. */
+export function viewerSystemPrompt(walletAddress: string | null) {
+  if (!walletAddress) {
+    return `${SOLSCRIBE_SYSTEM_PROMPT}
+- The signed-in user has no wallet linked yet, so you cannot read "their" balance or holdings. If they ask about their own wallet, tell them to link one in Settings by signing a message, or paste an address for you to look up.`;
+  }
+  return `${SOLSCRIBE_SYSTEM_PROMPT}
+- The signed-in user has a verified wallet linked: ${walletAddress}. When they say "my wallet", "my balance", "my holdings" or "my transactions", use the myWallet* tools — never ask them for their address.
+- Their linked wallet is read-only to you: you can report balances, holdings and history, but you cannot move funds or sign anything.`;
+}
+
 export const SOLSCRIBE_STOP = stepCountIs(50);
 
 /** Public demo tool set: read-only network + lookup tools, capped step budget. */
