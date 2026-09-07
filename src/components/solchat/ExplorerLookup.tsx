@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { ExternalLink, Search } from "lucide-react";
 
 import { EXPLORER_HOME, explorerUrl, refKind } from "@/lib/explorer";
@@ -9,12 +10,17 @@ import { cn } from "@/lib/utils";
  * or a transaction signature and opens it on Solana Explorer.
  */
 export function ExplorerLookup({ className }: { className?: string }) {
+  const navigate = useNavigate();
   const [value, setValue] = useState("");
   const trimmed = value.trim();
   const kind = trimmed ? refKind(trimmed) : null;
 
   function open() {
     if (!kind) return;
+    if (kind === "address") {
+      void navigate({ to: "/explorer", search: { address: trimmed } });
+      return;
+    }
     window.open(explorerUrl(kind, trimmed), "_blank", "noopener,noreferrer");
   }
 
@@ -33,7 +39,8 @@ export function ExplorerLookup({ className }: { className?: string }) {
         </a>
       </div>
       <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
-        Paste a wallet address, token mint or transaction signature.
+        Paste a wallet address to open the wallet explorer, or a transaction signature to view it
+        on Solana Explorer.
       </p>
       <form
         className="mt-3 flex flex-col gap-2 sm:flex-row"
@@ -63,7 +70,7 @@ export function ExplorerLookup({ className }: { className?: string }) {
         {!trimmed
           ? "waiting for input"
           : kind === "address"
-            ? "looks like an address"
+            ? "looks like an address — opens the wallet explorer"
             : kind === "tx"
               ? "looks like a transaction"
               : "that doesn't look like a Solana address or signature"}
