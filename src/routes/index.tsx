@@ -37,7 +37,7 @@ const features = [
   {
     icon: Hash,
     title: "Public rooms",
-    body: "general, trading, dev, memes. Jump in, messages land instantly for everyone in the room.",
+    body: "general, trading, dev, memes. Messages land instantly for everyone in the room, with replies threaded to what they answer.",
   },
   {
     icon: Lock,
@@ -45,34 +45,47 @@ const features = [
     body: "One-on-one threads visible only to the two of you. Find people by handle or wallet address.",
   },
   {
+    icon: MessagesSquare,
+    title: "Forum",
+    body: "Longer posts and replies that stay put, with upvotes so the good threads rise.",
+  },
+  {
+    icon: Radar,
+    title: "Solscribe",
+    body: "An on-chain analyst in chat. Ask about network load, any wallet, a token's holders, or a transaction — answered live.",
+  },
+  {
+    icon: Gauge,
+    title: "Solana Pulse",
+    body: "Throughput, epoch progress, priority fees and token prices, refreshed straight from the chain.",
+  },
+  {
+    icon: Search,
+    title: "Address explorer",
+    body: "Paste any address or signature to see balance, holdings and recent activity without leaving SolChat.",
+  },
+  {
     icon: Wallet,
     title: "Verified wallets",
     body: "Sign one message with any Solana wallet and your address becomes part of your identity — balance and holdings included.",
+  },
+  {
+    icon: Droplets,
+    title: "SOL faucet",
+    body: "A small, real amount of SOL for newcomers so a fresh wallet can actually be tested.",
+  },
+  {
+    icon: MapIcon,
+    title: "$SOLCHAT roadmap",
+    body: "Token-gated rooms, tipping, in-chat swaps and governance — with a live countdown to what ships next.",
   },
 ];
 
 function Landing() {
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-20 border-b border-border bg-background/80 backdrop-blur">
-        <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:px-6 sm:py-4">
-          <SolLogo size={26} />
-          <div className="flex shrink-0 items-center gap-4">
-            <Link
-              to="/auth"
-              className="hidden font-mono text-xs uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground sm:inline"
-            >
-              Sign in
-            </Link>
-            <Link
-              to="/auth"
-              className="rounded-sm bg-sol-gradient px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
-            >
-              Enter SolChat
-            </Link>
-          </div>
-        </div>
-      </header>
+      <PublicHeader />
+
 
       <section className="relative overflow-hidden border-b border-border">
         <img
