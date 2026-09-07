@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowUp, Reply, X } from "lucide-react";
+import { ArrowUp, Coins, Reply, X } from "lucide-react";
 import { toast } from "sonner";
 
 
@@ -20,9 +20,19 @@ type StreamProps = {
   title: string;
   subtitle: string;
   placeholder: string;
+  /** Opens the token panel, optionally aimed at one member. */
+  onSendTokens?: (recipientId?: string) => void;
 };
 
-export function MessageStream({ kind, threadId, myId, title, subtitle, placeholder }: StreamProps) {
+export function MessageStream({
+  kind,
+  threadId,
+  myId,
+  title,
+  subtitle,
+  placeholder,
+  onSendTokens,
+}: StreamProps) {
   const queryClient = useQueryClient();
   const table = kind === "room" ? "room_messages" : "dm_messages";
   const idColumn = kind === "room" ? "room_id" : "conversation_id";
@@ -286,15 +296,28 @@ export function MessageStream({ kind, threadId, myId, title, subtitle, placehold
                         className="text-sm leading-relaxed text-foreground/90"
                       />
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => startReply(message)}
-                      aria-label={`Reply to ${name}`}
-                      className="absolute right-1 top-1 inline-flex items-center gap-1 rounded-sm border border-border bg-card px-1.5 py-1 font-mono text-[10px] text-muted-foreground opacity-0 transition-colors hover:border-primary hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100"
-                    >
-                      <Reply className="size-3" />
-                      Reply
-                    </button>
+                    <div className="absolute right-1 top-1 flex items-center gap-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+                      {onSendTokens && !mine && author?.wallet_address ? (
+                        <button
+                          type="button"
+                          onClick={() => onSendTokens(message.sender_id)}
+                          aria-label={`Send $SOLCHAT to ${name}`}
+                          className="inline-flex items-center gap-1 rounded-sm border border-border bg-card px-1.5 py-1 font-mono text-[10px] text-muted-foreground transition-colors hover:border-mint hover:text-mint"
+                        >
+                          <Coins className="size-3" />
+                          Send
+                        </button>
+                      ) : null}
+                      <button
+                        type="button"
+                        onClick={() => startReply(message)}
+                        aria-label={`Reply to ${name}`}
+                        className="inline-flex items-center gap-1 rounded-sm border border-border bg-card px-1.5 py-1 font-mono text-[10px] text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
+                      >
+                        <Reply className="size-3" />
+                        Reply
+                      </button>
+                    </div>
                   </div>
 
                 </div>
@@ -327,6 +350,18 @@ export function MessageStream({ kind, threadId, myId, title, subtitle, placehold
           </div>
         ) : null}
         <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-sm border border-border bg-card px-3 py-2 focus-within:border-primary">
+          {onSendTokens ? (
+            <button
+              type="button"
+              onClick={() => onSendTokens(replyTo?.sender_id)}
+              aria-label="Send $SOLCHAT"
+              title="Send $SOLCHAT"
+              className="mb-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-sm border border-border text-muted-foreground transition-colors hover:border-mint hover:text-mint"
+            >
+              <Coins className="size-4" />
+            </button>
+          ) : null}
+
 
           <Textarea
             ref={composerRef}
