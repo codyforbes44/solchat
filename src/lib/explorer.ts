@@ -8,9 +8,10 @@ const REF_PATTERN = new RegExp(`${BASE58}{32,88}`, "g");
 
 export type ChainRefKind = "address" | "tx";
 
-export function explorerUrl(kind: ChainRefKind, value: string) {
+export function explorerUrl(kind: ChainRefKind, value: string, cluster?: "devnet" | "testnet") {
   const path = kind === "tx" ? "tx" : "address";
-  return `https://explorer.solana.com/${path}/${value}`;
+  const suffix = cluster ? `?cluster=${cluster}` : "";
+  return `https://explorer.solana.com/${path}/${value}${suffix}`;
 }
 
 export const EXPLORER_HOME = "https://explorer.solana.com";
