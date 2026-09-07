@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Activity, ArrowLeft, Gauge, Radar, RefreshCw, TrendingDown, TrendingUp } from "lucide-react";
 
 import { getChainSnapshot, getLiveTokenPrices } from "@/lib/dashboard.functions";
+import { ExplorerLookup } from "@/components/solchat/ExplorerLookup";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/pulse")({
@@ -182,6 +183,8 @@ function PulsePage() {
             )}
           </article>
         </div>
+
+        <ExplorerLookup className="mt-4" />
 
         <section className="mt-4 rounded-sm border border-border bg-card p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">

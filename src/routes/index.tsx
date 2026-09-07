@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ExternalLink, Gauge, Hash, Lock, Radar, Wallet, Zap } from "lucide-react";
 
 import { EXPLORER_HOME } from "@/lib/explorer";
+import { ExplorerLookup } from "@/components/solchat/ExplorerLookup";
 
 import heroImage from "@/assets/solchat-hero.jpg";
 import { PublicOracle } from "@/components/solchat/PublicOracle";
@@ -140,6 +141,7 @@ function Landing() {
               </a>
             </div>
 
+            <ExplorerLookup className="mt-6" />
           </div>
           <PublicOracle />
         </div>
