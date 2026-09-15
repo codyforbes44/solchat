@@ -167,7 +167,15 @@ export const getFaucetStatus = createServerFn({ method: "GET" }).handler(
  * 24-hour cap — all enforced in the database.
  */
 export const claimSolchat = createServerFn({ method: "POST" })
-  .inputValidator((input) => addressSchema.parse(input))
+  .inputValidator((input) =>
+    addressSchema
+      .extend({
+        /** Set when the claim came from inside a chat room, so the drip can be attributed. */
+        roomId: z.string().uuid().optional(),
+        source: z.string().trim().max(40).optional(),
+      })
+      .parse(input),
+  )
   .handler(async ({ data }): Promise<TokenFaucetResult> => {
     const { sendFaucetTokens, TokenFaucetUnavailableError, FAUCET_TOKEN_AMOUNT, FAUCET_TOKEN_DAILY_CAP } =
       await import("@/lib/faucetToken.server");
