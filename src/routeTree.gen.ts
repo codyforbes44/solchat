@@ -26,6 +26,7 @@ import { Route as AuthenticatedForumPostIdRouteImport } from './routes/_authenti
 import { Route as AuthenticatedRoomsIndexRouteImport } from './routes/_authenticated/rooms.index'
 import { Route as AuthenticatedRoomsRoomIdRouteImport } from './routes/_authenticated/rooms.$roomId'
 import { Route as ApiPublicChatRouteImport } from './routes/api/public/chat'
+import { Route as ApiPublicTokenSnapshotRouteImport } from './routes/api/public/token-snapshot'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -114,6 +115,11 @@ const ApiPublicChatRoute = ApiPublicChatRouteImport.update({
   path: '/api/public/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicTokenSnapshotRoute = ApiPublicTokenSnapshotRouteImport.update({
+  id: '/api/public/token-snapshot',
+  path: '/api/public/token-snapshot',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -130,6 +136,7 @@ export interface FileRoutesByFullPath {
   '/forum/$postId': typeof AuthenticatedForumPostIdRoute
   '/rooms/$roomId': typeof AuthenticatedRoomsRoomIdRoute
   '/api/public/chat': typeof ApiPublicChatRoute
+  '/api/public/token-snapshot': typeof ApiPublicTokenSnapshotRoute
   '/forum/': typeof AuthenticatedForumIndexRoute
   '/rooms/': typeof AuthenticatedRoomsIndexRoute
 }
@@ -148,6 +155,7 @@ export interface FileRoutesByTo {
   '/forum/$postId': typeof AuthenticatedForumPostIdRoute
   '/rooms/$roomId': typeof AuthenticatedRoomsRoomIdRoute
   '/api/public/chat': typeof ApiPublicChatRoute
+  '/api/public/token-snapshot': typeof ApiPublicTokenSnapshotRoute
   '/forum': typeof AuthenticatedForumIndexRoute
   '/rooms': typeof AuthenticatedRoomsIndexRoute
 }
@@ -168,6 +176,7 @@ export interface FileRoutesById {
   '/_authenticated/forum/$postId': typeof AuthenticatedForumPostIdRoute
   '/_authenticated/rooms/$roomId': typeof AuthenticatedRoomsRoomIdRoute
   '/api/public/chat': typeof ApiPublicChatRoute
+  '/api/public/token-snapshot': typeof ApiPublicTokenSnapshotRoute
   '/_authenticated/forum/': typeof AuthenticatedForumIndexRoute
   '/_authenticated/rooms/': typeof AuthenticatedRoomsIndexRoute
 }
@@ -188,6 +197,7 @@ export interface FileRouteTypes {
     | '/forum/$postId'
     | '/rooms/$roomId'
     | '/api/public/chat'
+    | '/api/public/token-snapshot'
     | '/forum/'
     | '/rooms/'
   fileRoutesByTo: FileRoutesByTo
@@ -206,6 +216,7 @@ export interface FileRouteTypes {
     | '/forum/$postId'
     | '/rooms/$roomId'
     | '/api/public/chat'
+    | '/api/public/token-snapshot'
     | '/forum'
     | '/rooms'
   id:
@@ -225,6 +236,7 @@ export interface FileRouteTypes {
     | '/_authenticated/forum/$postId'
     | '/_authenticated/rooms/$roomId'
     | '/api/public/chat'
+    | '/api/public/token-snapshot'
     | '/_authenticated/forum/'
     | '/_authenticated/rooms/'
   fileRoutesById: FileRoutesById
@@ -238,6 +250,7 @@ export interface RootRouteChildren {
   RoadmapRoute: typeof RoadmapRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiPublicChatRoute: typeof ApiPublicChatRoute
+  ApiPublicTokenSnapshotRoute: typeof ApiPublicTokenSnapshotRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -361,6 +374,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/token-snapshot': {
+      id: '/api/public/token-snapshot'
+      path: '/api/public/token-snapshot'
+      fullPath: '/api/public/token-snapshot'
+      preLoaderRoute: typeof ApiPublicTokenSnapshotRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -400,6 +420,7 @@ const rootRouteChildren: RootRouteChildren = {
   RoadmapRoute: RoadmapRoute,
   ApiChatRoute: ApiChatRoute,
   ApiPublicChatRoute: ApiPublicChatRoute,
+  ApiPublicTokenSnapshotRoute: ApiPublicTokenSnapshotRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

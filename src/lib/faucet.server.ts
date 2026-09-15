@@ -26,7 +26,7 @@ function rpcEndpoint() {
   return url;
 }
 
-async function rpc<T>(method: string, params: unknown[] = []): Promise<T> {
+export async function rpc<T>(method: string, params: unknown[] = []): Promise<T> {
   const response = await fetch(rpcEndpoint(), {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -39,9 +39,9 @@ async function rpc<T>(method: string, params: unknown[] = []): Promise<T> {
   return payload.result as T;
 }
 
-type Treasury = { publicKey: Uint8Array; address: string; secretKey: Uint8Array };
+export type Treasury = { publicKey: Uint8Array; address: string; secretKey: Uint8Array };
 
-async function loadTreasury(): Promise<Treasury> {
+export async function loadTreasury(): Promise<Treasury> {
   const secret = process.env["FAUCET_TREASURY_SECRET_KEY"];
   if (!secret) {
     throw new FaucetUnavailableError("The faucet wallet is not configured yet.");
@@ -80,7 +80,7 @@ async function loadTreasury(): Promise<Treasury> {
 }
 
 /** Solana's compact-u16 (shortvec) length prefix. */
-function shortVec(length: number): number[] {
+export function shortVec(length: number): number[] {
   const out: number[] = [];
   let value = length;
   for (;;) {
@@ -93,7 +93,7 @@ function shortVec(length: number): number[] {
   }
 }
 
-function u64le(value: bigint): number[] {
+export function u64le(value: bigint): number[] {
   const out: number[] = [];
   let rest = value;
   for (let i = 0; i < 8; i += 1) {
@@ -103,7 +103,7 @@ function u64le(value: bigint): number[] {
   return out;
 }
 
-function toBase64(bytes: Uint8Array) {
+export function toBase64(bytes: Uint8Array) {
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
   return btoa(binary);
