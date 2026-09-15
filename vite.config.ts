@@ -7,25 +7,29 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import type { Plugin } from "vite";
 
-// The Solana wallet SDKs (@solana/web3.js, @solana/spl-token and their transitive
-// deps) only ship "browser"/"node" export conditions, so the worker/SSR build
-// cannot resolve them. They are only ever imported lazily inside browser event
-// handlers, so replace them with an inert stub outside the client build.
-const SERVER_STUBBED = /^(@solana\/(web3\.js|spl-token|spl-token-group|spl-token-metadata|codecs|codecs-core|codecs-numbers|codecs-strings|codecs-data-structures|options|errors|buffer-layout-utils)|rpc-websockets)(\/.*)?$/;
+// src/lib/solanaTx.ts pulls in the Solana wallet SDKs, which only ship
+// "browser"/"node" export conditions and therefore cannot be resolved by the
+// worker/SSR build. The module is only ever imported lazily inside browser event
+// handlers, so replace it with an inert stub outside the client build.
+const STUB_ID = "\0solana-tx-browser-stub";
+const SOLANA_TX = /(^|\/)lib\/solanaTx(\.ts)?$/;
 
-const stubBrowserSolanaOnServer = (): Plugin => ({
-  name: "stub-browser-solana-on-server",
+const stubSolanaTxOnServer = (): Plugin => ({
+  name: "stub-solana-tx-on-server",
   enforce: "pre",
   resolveId(source) {
     if (this.environment?.name === "client") return null;
-    if (!SERVER_STUBBED.test(source)) return null;
-    return "\0solana-browser-stub";
+    if (!SOLANA_TX.test(source.replace(/^@\//, ""))) return null;
+    return STUB_ID;
   },
   load(id) {
-    if (id !== "\0solana-browser-stub") return null;
-    return `const unavailable = () => { throw new Error("Solana wallet libraries are browser-only."); };
-export default new Proxy({}, { get: () => unavailable });
-export const __browserOnly = true;`;
+    if (id !== STUB_ID) return null;
+    return `const browserOnly = () => {
+  throw new Error("Solana wallet actions run in the browser only.");
+};
+export const submitBase64Transaction = browserOnly;
+export const sendSolchatTransfer = browserOnly;
+export const postOnChainMemo = browserOnly;`;
   },
 });
 
@@ -36,6 +40,6 @@ export default defineConfig({
     server: { entry: "server" },
   },
   vite: {
-    plugins: [stubBrowserSolanaOnServer()],
+    plugins: [stubSolanaTxOnServer()],
   },
 });
