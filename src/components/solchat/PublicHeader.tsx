@@ -1,9 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import { Droplets, Gauge, Map as MapIcon, Radar, Search } from "lucide-react";
+import { Coins, Droplets, Gauge, Map as MapIcon, Radar, Search } from "lucide-react";
 
 import { SolLogo } from "./SolLogo";
 
 const links = [
+  { to: "/token", label: "Token", icon: Coins },
   { to: "/pulse", label: "Pulse", icon: Gauge },
   { to: "/explorer", label: "Explorer", icon: Search },
   { to: "/roadmap", label: "Roadmap", icon: MapIcon },

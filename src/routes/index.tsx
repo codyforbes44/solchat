@@ -1,8 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
+  Coins,
   Droplets,
   ExternalLink,
   Gauge,
+  Landmark,
   Hash,
   Lock,
   Map as MapIcon,
@@ -85,8 +87,18 @@ const features = [
   },
   {
     icon: Droplets,
-    title: "SOL faucet",
-    body: "A small, real amount of SOL for newcomers so a fresh wallet can actually be tested.",
+    title: "SOL & $SOLCHAT faucet",
+    body: "A small, real amount of SOL plus a starter batch of $SOLCHAT, so a fresh wallet can be tested and spent from straight away.",
+  },
+  {
+    icon: Coins,
+    title: "$SOLCHAT token",
+    body: "Fixed one-billion supply, live holders and price, and everything the token does in chat — sending, swapping and voting.",
+  },
+  {
+    icon: Landmark,
+    title: "Governance",
+    body: "Post proposals and vote on what gets built next, weighted by the $SOLCHAT in your wallet.",
   },
   {
     icon: MapIcon,
@@ -263,6 +275,9 @@ function Landing() {
       <footer className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-10 sm:px-6 sm:py-12 md:flex-row md:items-center md:justify-between">
         <SolLogo size={22} />
         <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+          <Link to="/token" className="transition-colors hover:text-foreground">
+            Token
+          </Link>
           <Link to="/pulse" className="transition-colors hover:text-foreground">
             Pulse
           </Link>

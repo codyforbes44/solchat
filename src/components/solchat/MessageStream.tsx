@@ -46,7 +46,9 @@ export function MessageStream({
   const profiles = useProfiles();
   const [draft, setDraft] = useState("");
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
-  const [anchorOnChain, setAnchorOnChain] = useState(false);
+  // On-chain writing is on by default wherever it's available; each message
+  // still needs the member's wallet approval and pays the network fee.
+  const [anchorOnChain, setAnchorOnChain] = useState(allowOnChain);
   const fetchBlockhash = useServerFn(getBlockhash);
   const confirm = useServerFn(confirmSignature);
   const composerRef = useRef<HTMLTextAreaElement>(null);
@@ -427,7 +429,7 @@ export function MessageStream({
           {send.isPending && anchorOnChain
             ? "Approve the transaction in your wallet…"
             : anchorOnChain
-              ? "On-chain mode · your wallet signs a memo transaction and the signature is attached"
+              ? "On-chain mode is on · your wallet signs each message and pays the small network fee — tap the anchor to turn it off"
               : "Enter to send · Shift + Enter for a new line"}
         </p>
       </div>

@@ -198,6 +198,108 @@ export const confirmSignature = createServerFn({ method: "POST" })
     return { confirmed: false, signature: data.signature };
   });
 
+export type TokenActivityEntry = {
+  signature: string;
+  time: string | null;
+  changeTokens: number;
+  failed: boolean;
+};
+
+export type TokenActivity = {
+  linked: boolean;
+  address: string | null;
+  balance: number;
+  entries: TokenActivityEntry[];
+  /** Balance after each transaction, oldest first — for the balance chart. */
+  balanceSeries: Array<{ time: string; balance: number }>;
+};
+
+/** Recent $SOLCHAT movements for the signed-in member's wallet. */
+export const getMyTokenActivity = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<TokenActivity> => {
+    const { data: profile } = await context.supabase
+      .from("profiles")
+      .select("wallet_address")
+      .eq("id", context.userId)
+      .maybeSingle();
+    const address = profile?.wallet_address;
+    if (!address) {
+      return { linked: false, address: null, balance: 0, entries: [], balanceSeries: [] };
+    }
+
+    const { rpc } = await import("@/lib/quicknode.server");
+
+    const accounts = await rpc<{
+      value: Array<{
+        pubkey: string;
+        account: { data: { parsed: { info: { tokenAmount: { uiAmount: number | null } } } } };
+      }>;
+    }>("getTokenAccountsByOwner", [
+      address,
+      { mint: SOLCHAT_TOKEN.mint },
+      { encoding: "jsonParsed" },
+    ]).catch(() => ({ value: [] as never[] }));
+
+    const balance = accounts.value.reduce(
+      (total, entry) => total + (entry.account.data.parsed.info.tokenAmount.uiAmount ?? 0),
+      0,
+    );
+    const tokenAccount = accounts.value[0]?.pubkey;
+    if (!tokenAccount) {
+      return { linked: true, address, balance, entries: [], balanceSeries: [] };
+    }
+
+    const signatures = await rpc<
+      Array<{ signature: string; blockTime: number | null; err: unknown }>
+    >("getSignaturesForAddress", [tokenAccount, { limit: 20 }]).catch(() => []);
+
+    const entries: TokenActivityEntry[] = [];
+    for (const entry of signatures) {
+      const tx = await rpc<{
+        blockTime: number | null;
+        meta: {
+          err: unknown;
+          preTokenBalances?: Array<{ owner?: string; mint: string; uiTokenAmount: { uiAmount: number | null } }>;
+          postTokenBalances?: Array<{ owner?: string; mint: string; uiTokenAmount: { uiAmount: number | null } }>;
+        } | null;
+      } | null>("getTransaction", [
+        entry.signature,
+        { encoding: "jsonParsed", maxSupportedTransactionVersion: 0 },
+      ]).catch(() => null);
+
+      const mine = (list?: Array<{ owner?: string; mint: string; uiTokenAmount: { uiAmount: number | null } }>) =>
+        (list ?? [])
+          .filter((row) => row.mint === SOLCHAT_TOKEN.mint && row.owner === address)
+          .reduce((total, row) => total + (row.uiTokenAmount.uiAmount ?? 0), 0);
+
+      entries.push({
+        signature: entry.signature,
+        time: entry.blockTime ? new Date(entry.blockTime * 1000).toISOString() : null,
+        changeTokens:
+          Math.round((mine(tx?.meta?.postTokenBalances) - mine(tx?.meta?.preTokenBalances)) * 1e6) /
+          1e6,
+        failed: entry.err !== null,
+      });
+    }
+
+    // Walk backwards from today's balance to reconstruct the history.
+    let running = balance;
+    const series: Array<{ time: string; balance: number }> = [];
+    for (const entry of entries) {
+      if (entry.time) series.push({ time: entry.time, balance: Math.max(0, running) });
+      running -= entry.changeTokens;
+    }
+
+    return {
+      linked: true,
+      address,
+      balance,
+      entries,
+      balanceSeries: series.reverse(),
+    };
+  });
+
 /** Fresh blockhash for a wallet-signed memo transaction (on-chain messages). */
 export const getBlockhash = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])

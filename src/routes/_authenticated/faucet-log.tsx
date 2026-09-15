@@ -30,6 +30,12 @@ function sol(value: number) {
   return `${value.toFixed(4).replace(/0+$/, "").replace(/\.$/, "")} SOL`;
 }
 
+const tokenFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+
+function tokens(value: number) {
+  return `${tokenFormat.format(value)} $SOLCHAT`;
+}
+
 function when(iso: string) {
   return new Date(iso).toLocaleString([], {
     month: "short",
@@ -108,7 +114,84 @@ function FaucetLogPage() {
               </p>
 
               <h2 className="mt-8 font-display text-sm font-semibold text-foreground">
-                Recent claims
+                $SOLCHAT drip
+              </h2>
+              {data.tokenWalletAddress ? (
+                <p className="mt-1 font-mono text-[11px] text-muted-foreground">
+                  Top this wallet up with $SOLCHAT to keep the drip open:{" "}
+                  <ExplorerLink
+                    value={data.tokenWalletAddress}
+                    className="text-primary transition-colors hover:text-mint"
+                  >
+                    {data.tokenWalletAddress}
+                  </ExplorerLink>
+                </p>
+              ) : null}
+              <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <Stat
+                  label="Sent all time"
+                  value={tokens(data.tokenTotal)}
+                  hint={`${data.tokenTotalClaims} claims`}
+                />
+                <Stat label="Last 24 hours" value={tokens(data.token24h)} />
+                <Stat
+                  label="Left today"
+                  value={tokens(data.tokenRemainingToday)}
+                  hint={`cap ${tokens(data.tokenDailyCap)}`}
+                />
+                <Stat
+                  label="Faucet holds"
+                  value={data.tokenPool !== null ? tokens(data.tokenPool) : "not funded"}
+                  hint={`${tokens(data.tokenAmount)} per claim`}
+                />
+              </div>
+              {data.tokenRecent.length > 0 ? (
+                <ul className="mt-3 flex flex-col gap-1.5">
+                  {data.tokenRecent.slice(0, 20).map((claim) => (
+                    <li
+                      key={claim.id}
+                      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-sm border border-border bg-card px-3 py-2.5"
+                    >
+                      <div className="min-w-0">
+                        <ExplorerLink
+                          value={claim.address}
+                          className="font-mono text-xs text-primary transition-colors hover:text-mint"
+                        >
+                          {shortAddress(claim.address, 6)}
+                        </ExplorerLink>
+                        <p className="mt-0.5 font-mono text-[10px] text-muted-foreground">
+                          {when(claim.createdAt)}
+                          {claim.signature && claim.signature !== "pending" ? (
+                            <>
+                              {" · "}
+                              <ExplorerLink
+                                value={claim.signature}
+                                kind="tx"
+                                className="text-primary transition-colors hover:text-mint"
+                              >
+                                transaction
+                              </ExplorerLink>
+                            </>
+                          ) : null}
+                        </p>
+                      </div>
+                      <span className="shrink-0 font-mono text-xs text-mint">
+                        {tokens(claim.amountTokens)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-3 text-sm text-muted-foreground">
+                  No $SOLCHAT claims yet.
+                  {data.tokenWalletAddress
+                    ? " Fund the faucet wallet with $SOLCHAT to open the drip."
+                    : ""}
+                </p>
+              )}
+
+              <h2 className="mt-8 font-display text-sm font-semibold text-foreground">
+                Recent SOL claims
               </h2>
               {data.recent.length === 0 ? (
                 <p className="mt-3 text-sm text-muted-foreground">

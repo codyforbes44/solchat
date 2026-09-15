@@ -129,6 +129,33 @@ export type Database = {
         }
         Relationships: []
       }
+      faucet_token_claims: {
+        Row: {
+          address: string
+          amount_tokens: number
+          caller_key: string | null
+          created_at: string
+          id: string
+          signature: string
+        }
+        Insert: {
+          address: string
+          amount_tokens: number
+          caller_key?: string | null
+          created_at?: string
+          id?: string
+          signature: string
+        }
+        Update: {
+          address?: string
+          amount_tokens?: number
+          caller_key?: string | null
+          created_at?: string
+          id?: string
+          signature?: string
+        }
+        Relationships: []
+      }
       forum_post_votes: {
         Row: {
           created_at: string
@@ -272,6 +299,89 @@ export type Database = {
           },
         ]
       }
+      governance_proposals: {
+        Row: {
+          author_id: string
+          body: string
+          closes_at: string
+          created_at: string
+          id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          author_id: string
+          body?: string
+          closes_at: string
+          created_at?: string
+          id?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          closes_at?: string
+          created_at?: string
+          id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "governance_proposals_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      governance_votes: {
+        Row: {
+          choice: string
+          created_at: string
+          id: string
+          proposal_id: string
+          voter_id: string
+          wallet_address: string | null
+          weight: number
+        }
+        Insert: {
+          choice: string
+          created_at?: string
+          id?: string
+          proposal_id: string
+          voter_id: string
+          wallet_address?: string | null
+          weight?: number
+        }
+        Update: {
+          choice?: string
+          created_at?: string
+          id?: string
+          proposal_id?: string
+          voter_id?: string
+          wallet_address?: string | null
+          weight?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "governance_votes_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: false
+            referencedRelation: "governance_proposals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "governance_votes_voter_id_fkey"
+            columns: ["voter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -375,6 +485,42 @@ export type Database = {
           name?: string
           position?: number
           slug?: string
+        }
+        Relationships: []
+      }
+      token_supply_snapshots: {
+        Row: {
+          burned_supply: number
+          captured_on: string
+          circulating_supply: number
+          created_at: string
+          holders: number
+          id: string
+          market_cap_usd: number | null
+          price_usd: number | null
+          total_supply: number
+        }
+        Insert: {
+          burned_supply?: number
+          captured_on: string
+          circulating_supply: number
+          created_at?: string
+          holders?: number
+          id?: string
+          market_cap_usd?: number | null
+          price_usd?: number | null
+          total_supply: number
+        }
+        Update: {
+          burned_supply?: number
+          captured_on?: string
+          circulating_supply?: number
+          created_at?: string
+          holders?: number
+          id?: string
+          market_cap_usd?: number | null
+          price_usd?: number | null
+          total_supply?: number
         }
         Relationships: []
       }

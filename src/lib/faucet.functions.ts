@@ -26,6 +26,17 @@ export type FaucetStatus = {
   remainingTodaySol: number | null;
 };
 
+export type TokenFaucetStatus = {
+  amountTokens: number;
+  configured: boolean;
+  open: boolean;
+  poolTokens: number | null;
+  remainingTodayTokens: number;
+  walletAddress: string | null;
+};
+
+export type TokenFaucetResult = { signature: string; amountTokens: number };
+
 function callerKey() {
   const request = getRequest();
   const forwarded = request?.headers.get("x-forwarded-for") ?? "";
@@ -150,6 +161,119 @@ export const getFaucetStatus = createServerFn({ method: "GET" }).handler(
   },
 );
 
+/**
+ * Sends a small amount of real $SOLCHAT from the project's faucet wallet.
+ * One claim per address ever, one per visitor per day, plus a rolling
+ * 24-hour cap — all enforced in the database.
+ */
+export const claimSolchat = createServerFn({ method: "POST" })
+  .inputValidator((input) => addressSchema.parse(input))
+  .handler(async ({ data }): Promise<TokenFaucetResult> => {
+    const { sendFaucetTokens, TokenFaucetUnavailableError, FAUCET_TOKEN_AMOUNT, FAUCET_TOKEN_DAILY_CAP } =
+      await import("@/lib/faucetToken.server");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const key = callerKey();
+    const dayAgo = new Date(Date.now() - 24 * 60 * 60_000).toISOString();
+
+    const { data: existing } = await supabaseAdmin
+      .from("faucet_token_claims")
+      .select("address")
+      .eq("address", data.address)
+      .maybeSingle();
+    if (existing) throw new Error("This address has already received its $SOLCHAT.");
+
+    if (key !== "unknown") {
+      const { count } = await supabaseAdmin
+        .from("faucet_token_claims")
+        .select("id", { count: "exact", head: true })
+        .eq("caller_key", key)
+        .gte("created_at", dayAgo);
+      if ((count ?? 0) >= 1) {
+        throw new Error("You've already claimed $SOLCHAT today. Try again in 24 hours.");
+      }
+    }
+
+    const { data: recent } = await supabaseAdmin
+      .from("faucet_token_claims")
+      .select("amount_tokens")
+      .gte("created_at", dayAgo);
+    const givenToday = (recent ?? []).reduce((sum, row) => sum + Number(row.amount_tokens), 0);
+    if (givenToday + FAUCET_TOKEN_AMOUNT > FAUCET_TOKEN_DAILY_CAP) {
+      throw new Error("The $SOLCHAT drip has hit its daily limit. Please try again tomorrow.");
+    }
+
+    const { data: reserved, error: reserveError } = await supabaseAdmin
+      .from("faucet_token_claims")
+      .insert({
+        address: data.address,
+        caller_key: key,
+        signature: "pending",
+        amount_tokens: FAUCET_TOKEN_AMOUNT,
+      })
+      .select("id")
+      .single();
+    if (reserveError || !reserved) {
+      throw new Error("This address has already received its $SOLCHAT.");
+    }
+
+    try {
+      const result = await sendFaucetTokens(data.address);
+      await supabaseAdmin
+        .from("faucet_token_claims")
+        .update({ signature: result.signature })
+        .eq("id", reserved.id);
+      return result;
+    } catch (error) {
+      await supabaseAdmin.from("faucet_token_claims").delete().eq("id", reserved.id);
+      if (error instanceof TokenFaucetUnavailableError) throw new Error(error.message);
+      console.error("[faucet] token payout failed", error);
+      throw new Error("The drip couldn't send $SOLCHAT just now. Please try again shortly.");
+    }
+  });
+
+/** Whether the $SOLCHAT drip has tokens to give away right now. */
+export const getTokenFaucetStatus = createServerFn({ method: "GET" }).handler(
+  async (): Promise<TokenFaucetStatus> => {
+    const { getTokenTreasuryState, FAUCET_TOKEN_AMOUNT, FAUCET_TOKEN_DAILY_CAP } = await import(
+      "@/lib/faucetToken.server"
+    );
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    let poolTokens: number | null = null;
+    let walletAddress: string | null = null;
+    let configured = true;
+    try {
+      const state = await getTokenTreasuryState();
+      poolTokens = state.tokenBalance;
+      walletAddress = state.walletAddress;
+    } catch {
+      configured = false;
+    }
+
+    const dayAgo = new Date(Date.now() - 24 * 60 * 60_000).toISOString();
+    const { data: recent } = await supabaseAdmin
+      .from("faucet_token_claims")
+      .select("amount_tokens")
+      .gte("created_at", dayAgo);
+    const givenToday = (recent ?? []).reduce((sum, row) => sum + Number(row.amount_tokens), 0);
+    const remainingTodayTokens = Math.max(0, FAUCET_TOKEN_DAILY_CAP - givenToday);
+
+    return {
+      amountTokens: FAUCET_TOKEN_AMOUNT,
+      configured,
+      open:
+        configured &&
+        poolTokens !== null &&
+        poolTokens >= FAUCET_TOKEN_AMOUNT &&
+        remainingTodayTokens >= FAUCET_TOKEN_AMOUNT,
+      poolTokens,
+      remainingTodayTokens,
+      walletAddress,
+    };
+  },
+);
+
 /** Current mainnet balance for an address. */
 export const getMainnetBalanceFor = createServerFn({ method: "POST" })
   .inputValidator((input) => addressSchema.parse(input))
@@ -179,6 +303,22 @@ export type FaucetLedger = {
   dailyCapSol: number;
   remainingTodaySol: number;
   recent: FaucetClaimRow[];
+  /** $SOLCHAT drip totals, alongside the SOL numbers. */
+  tokenTotalClaims: number;
+  tokenTotal: number;
+  token24h: number;
+  tokenPool: number | null;
+  tokenAmount: number;
+  tokenDailyCap: number;
+  tokenRemainingToday: number;
+  tokenWalletAddress: string | null;
+  tokenRecent: Array<{
+    id: string;
+    address: string;
+    amountTokens: number;
+    signature: string;
+    createdAt: string;
+  }>;
 };
 
 /** Faucet usage overview for signed-in members: totals plus recent payouts. */
@@ -187,6 +327,9 @@ export const getFaucetLedger = createServerFn({ method: "GET" })
   .handler(async (): Promise<FaucetLedger> => {
     const { getTreasuryState, FAUCET_SOL, FAUCET_DAILY_CAP_SOL } = await import(
       "@/lib/faucet.server"
+    );
+    const { getTokenTreasuryState, FAUCET_TOKEN_AMOUNT, FAUCET_TOKEN_DAILY_CAP } = await import(
+      "@/lib/faucetToken.server"
     );
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
@@ -211,7 +354,44 @@ export const getFaucetLedger = createServerFn({ method: "GET" })
       configured = false;
     }
 
+    const { data: tokenData } = await supabaseAdmin
+      .from("faucet_token_claims")
+      .select("id, address, amount_tokens, signature, created_at")
+      .order("created_at", { ascending: false })
+      .limit(500);
+    const tokenRows = tokenData ?? [];
+    const tokenSum = (list: typeof tokenRows) =>
+      list.reduce((total, row) => total + Number(row.amount_tokens), 0);
+    const token24h = tokenSum(
+      tokenRows.filter((row) => new Date(row.created_at).getTime() >= dayAgo),
+    );
+
+    let tokenPool: number | null = null;
+    let tokenWalletAddress: string | null = null;
+    try {
+      const state = await getTokenTreasuryState();
+      tokenPool = state.tokenBalance;
+      tokenWalletAddress = state.walletAddress;
+    } catch {
+      tokenPool = null;
+    }
+
     return {
+      tokenTotalClaims: tokenRows.length,
+      tokenTotal: tokenSum(tokenRows),
+      token24h,
+      tokenPool,
+      tokenAmount: FAUCET_TOKEN_AMOUNT,
+      tokenDailyCap: FAUCET_TOKEN_DAILY_CAP,
+      tokenRemainingToday: Math.max(0, FAUCET_TOKEN_DAILY_CAP - token24h),
+      tokenWalletAddress,
+      tokenRecent: tokenRows.slice(0, 50).map((row) => ({
+        id: row.id,
+        address: row.address,
+        amountTokens: Number(row.amount_tokens),
+        signature: row.signature,
+        createdAt: row.created_at,
+      })),
       fetchedAt: new Date().toISOString(),
       totalClaims: rows.length,
       totalSol: sum(rows),
