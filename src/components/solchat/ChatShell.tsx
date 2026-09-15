@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Droplets, Gauge, Map as MapIcon, Hash, LogOut, Menu, MessagesSquare, Radar, Search, Settings, Wallet } from "lucide-react";
+import { Coins, Droplets, Gauge, Landmark, Map as MapIcon, Hash, LogOut, Menu, MessagesSquare, Radar, Search, Settings, Wallet } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { ensureProfile } from "@/lib/solchat.functions";
@@ -99,6 +99,28 @@ export function ChatShell({ children }: { children: ReactNode }) {
           <Wallet className="size-3.5 text-primary" />
         </span>
         <span className="min-w-0 flex-1 truncate font-medium">Your wallet</span>
+      </Link>
+
+      <Link
+        to="/token-wallet"
+        activeProps={{ className: "border-primary bg-accent text-foreground" }}
+        className="mb-1.5 flex items-center gap-2.5 rounded-sm border border-border bg-card px-2 py-2 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
+      >
+        <span className="grid size-6 shrink-0 place-items-center rounded-sm border border-border">
+          <Coins className="size-3.5 text-mint" />
+        </span>
+        <span className="min-w-0 flex-1 truncate font-medium">$SOLCHAT wallet</span>
+      </Link>
+
+      <Link
+        to="/governance"
+        activeProps={{ className: "border-primary bg-accent text-foreground" }}
+        className="mb-5 flex items-center gap-2.5 rounded-sm border border-border bg-card px-2 py-2 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
+      >
+        <span className="grid size-6 shrink-0 place-items-center rounded-sm border border-border">
+          <Landmark className="size-3.5 text-primary" />
+        </span>
+        <span className="min-w-0 flex-1 truncate font-medium">Governance</span>
       </Link>
 
       <Link
