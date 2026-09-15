@@ -354,7 +354,44 @@ export const getFaucetLedger = createServerFn({ method: "GET" })
       configured = false;
     }
 
+    const { data: tokenData } = await supabaseAdmin
+      .from("faucet_token_claims")
+      .select("id, address, amount_tokens, signature, created_at")
+      .order("created_at", { ascending: false })
+      .limit(500);
+    const tokenRows = tokenData ?? [];
+    const tokenSum = (list: typeof tokenRows) =>
+      list.reduce((total, row) => total + Number(row.amount_tokens), 0);
+    const token24h = tokenSum(
+      tokenRows.filter((row) => new Date(row.created_at).getTime() >= dayAgo),
+    );
+
+    let tokenPool: number | null = null;
+    let tokenWalletAddress: string | null = null;
+    try {
+      const state = await getTokenTreasuryState();
+      tokenPool = state.tokenBalance;
+      tokenWalletAddress = state.walletAddress;
+    } catch {
+      tokenPool = null;
+    }
+
     return {
+      tokenTotalClaims: tokenRows.length,
+      tokenTotal: tokenSum(tokenRows),
+      token24h,
+      tokenPool,
+      tokenAmount: FAUCET_TOKEN_AMOUNT,
+      tokenDailyCap: FAUCET_TOKEN_DAILY_CAP,
+      tokenRemainingToday: Math.max(0, FAUCET_TOKEN_DAILY_CAP - token24h),
+      tokenWalletAddress,
+      tokenRecent: tokenRows.slice(0, 50).map((row) => ({
+        id: row.id,
+        address: row.address,
+        amountTokens: Number(row.amount_tokens),
+        signature: row.signature,
+        createdAt: row.created_at,
+      })),
       fetchedAt: new Date().toISOString(),
       totalClaims: rows.length,
       totalSol: sum(rows),
