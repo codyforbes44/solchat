@@ -145,6 +145,29 @@ function FaucetLogPage() {
                   hint={`${tokens(data.tokenAmount)} per claim`}
                 />
               </div>
+              {data.tokenBySource.length > 0 ? (
+                <div className="mt-4">
+                  <h3 className="font-display text-xs font-semibold text-foreground">
+                    Where claims came from
+                  </h3>
+                  <ul className="mt-2 flex flex-col gap-1.5">
+                    {data.tokenBySource.map((entry) => (
+                      <li
+                        key={entry.source}
+                        className="flex items-center justify-between gap-3 rounded-sm border border-border bg-card px-3 py-2"
+                      >
+                        <span className="min-w-0 truncate text-xs text-foreground">
+                          {entry.source}
+                        </span>
+                        <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
+                          {entry.claims} claim{entry.claims === 1 ? "" : "s"} ·{" "}
+                          {tokens(entry.tokens)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
               {data.tokenRecent.length > 0 ? (
                 <ul className="mt-3 flex flex-col gap-1.5">
                   {data.tokenRecent.slice(0, 20).map((claim) => (
@@ -160,6 +183,8 @@ function FaucetLogPage() {
                           {shortAddress(claim.address, 6)}
                         </ExplorerLink>
                         <p className="mt-0.5 font-mono text-[10px] text-muted-foreground">
+                          {claim.source}
+                          {" · "}
                           {when(claim.createdAt)}
                           {claim.signature && claim.signature !== "pending" ? (
                             <>
