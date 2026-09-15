@@ -167,7 +167,15 @@ export const getFaucetStatus = createServerFn({ method: "GET" }).handler(
  * 24-hour cap — all enforced in the database.
  */
 export const claimSolchat = createServerFn({ method: "POST" })
-  .inputValidator((input) => addressSchema.parse(input))
+  .inputValidator((input) =>
+    addressSchema
+      .extend({
+        /** Set when the claim came from inside a chat room, so the drip can be attributed. */
+        roomId: z.string().uuid().optional(),
+        source: z.string().trim().max(40).optional(),
+      })
+      .parse(input),
+  )
   .handler(async ({ data }): Promise<TokenFaucetResult> => {
     const { sendFaucetTokens, TokenFaucetUnavailableError, FAUCET_TOKEN_AMOUNT, FAUCET_TOKEN_DAILY_CAP } =
       await import("@/lib/faucetToken.server");
@@ -210,6 +218,8 @@ export const claimSolchat = createServerFn({ method: "POST" })
         caller_key: key,
         signature: "pending",
         amount_tokens: FAUCET_TOKEN_AMOUNT,
+        room_id: data.roomId ?? null,
+        source: data.roomId ? "room" : (data.source ?? "homepage"),
       })
       .select("id")
       .single();
@@ -318,7 +328,11 @@ export type FaucetLedger = {
     amountTokens: number;
     signature: string;
     createdAt: string;
+    /** Where the claim came from: a room name, or "Homepage". */
+    source: string;
   }>;
+  /** Which rooms the drip is most active in. */
+  tokenBySource: Array<{ source: string; claims: number; tokens: number }>;
 };
 
 /** Faucet usage overview for signed-in members: totals plus recent payouts. */
@@ -356,10 +370,33 @@ export const getFaucetLedger = createServerFn({ method: "GET" })
 
     const { data: tokenData } = await supabaseAdmin
       .from("faucet_token_claims")
-      .select("id, address, amount_tokens, signature, created_at")
+      .select("id, address, amount_tokens, signature, created_at, room_id, source")
       .order("created_at", { ascending: false })
       .limit(500);
     const tokenRows = tokenData ?? [];
+
+    // Name each claim's origin: the room it came from, or the page.
+    const roomIds = [...new Set(tokenRows.map((row) => row.room_id).filter(Boolean))] as string[];
+    const roomNames = new Map<string, string>();
+    if (roomIds.length > 0) {
+      const { data: rooms } = await supabaseAdmin
+        .from("rooms")
+        .select("id, name")
+        .in("id", roomIds);
+      for (const room of rooms ?? []) roomNames.set(room.id, `#${room.name}`);
+    }
+    const sourceOf = (row: (typeof tokenRows)[number]) =>
+      (row.room_id ? roomNames.get(row.room_id) : null) ??
+      (row.source === "room" ? "A room" : "Homepage");
+
+    const bySource = new Map<string, { claims: number; tokens: number }>();
+    for (const row of tokenRows) {
+      const label = sourceOf(row);
+      const entry = bySource.get(label) ?? { claims: 0, tokens: 0 };
+      entry.claims += 1;
+      entry.tokens += Number(row.amount_tokens);
+      bySource.set(label, entry);
+    }
     const tokenSum = (list: typeof tokenRows) =>
       list.reduce((total, row) => total + Number(row.amount_tokens), 0);
     const token24h = tokenSum(
@@ -391,7 +428,11 @@ export const getFaucetLedger = createServerFn({ method: "GET" })
         amountTokens: Number(row.amount_tokens),
         signature: row.signature,
         createdAt: row.created_at,
+        source: sourceOf(row),
       })),
+      tokenBySource: [...bySource.entries()]
+        .map(([source, entry]) => ({ source, ...entry }))
+        .sort((a, b) => b.tokens - a.tokens),
       fetchedAt: new Date().toISOString(),
       totalClaims: rows.length,
       totalSol: sum(rows),

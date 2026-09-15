@@ -238,6 +238,13 @@ function TokenPage() {
                 <Wallet className="size-4 text-primary" />
                 Your token wallet
               </Link>
+              <Link
+                to="/token-economy"
+                className="inline-flex items-center gap-2 rounded-sm border border-border px-3 py-2 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
+              >
+                <Gauge className="size-4 text-mint" />
+                Token economy dashboard
+              </Link>
             </div>
           </section>
         </div>

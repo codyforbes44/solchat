@@ -6,6 +6,7 @@ import { Landmark, Loader2, ThumbsDown, ThumbsUp, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { ChatShell } from "@/components/solchat/ChatShell";
+import { StakingPanel } from "@/components/solchat/StakingPanel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -115,6 +116,8 @@ function GovernancePage() {
               </p>
             </div>
           </div>
+
+          <StakingPanel />
 
           <div className="mt-6 rounded-sm border border-border bg-card p-4">
             <h2 className="font-display text-sm font-semibold">Open a proposal</h2>

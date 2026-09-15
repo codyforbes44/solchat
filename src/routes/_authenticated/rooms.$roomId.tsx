@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { ChatShell } from "@/components/solchat/ChatShell";
 import { MessageStream } from "@/components/solchat/MessageStream";
+import { RoomDrip } from "@/components/solchat/RoomDrip";
 import { TokenWalletPanel } from "@/components/solchat/TokenWalletPanel";
 import { useMyProfile, useProfiles, useRooms } from "@/components/solchat/useSolChatData";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -75,11 +76,16 @@ function RoomPage() {
             allowOnChain
           />
 
-          <aside className="sol-scroll hidden w-72 shrink-0 overflow-y-auto border-l border-border bg-surface/40 p-3 xl:block">
+          <aside className="sol-scroll hidden w-72 shrink-0 flex-col gap-3 overflow-y-auto border-l border-border bg-surface/40 p-3 xl:flex">
             <TokenWalletPanel
               members={members}
               defaultRecipientId={recipientId}
               onSent={postTip}
+            />
+            <RoomDrip
+              roomId={roomId}
+              roomName={room?.name ?? "room"}
+              walletAddress={profile.data.wallet_address ?? null}
             />
           </aside>
 
@@ -94,6 +100,11 @@ function RoomPage() {
                 members={members}
                 defaultRecipientId={recipientId}
                 onSent={postTip}
+              />
+              <RoomDrip
+                roomId={roomId}
+                roomName={room?.name ?? "room"}
+                walletAddress={profile.data.wallet_address ?? null}
               />
             </DialogContent>
           </Dialog>

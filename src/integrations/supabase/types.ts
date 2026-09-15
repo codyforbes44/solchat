@@ -136,7 +136,9 @@ export type Database = {
           caller_key: string | null
           created_at: string
           id: string
+          room_id: string | null
           signature: string
+          source: string
         }
         Insert: {
           address: string
@@ -144,7 +146,9 @@ export type Database = {
           caller_key?: string | null
           created_at?: string
           id?: string
+          room_id?: string | null
           signature: string
+          source?: string
         }
         Update: {
           address?: string
@@ -152,9 +156,19 @@ export type Database = {
           caller_key?: string | null
           created_at?: string
           id?: string
+          room_id?: string | null
           signature?: string
+          source?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "faucet_token_claims_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       forum_post_votes: {
         Row: {
@@ -487,6 +501,50 @@ export type Database = {
           slug?: string
         }
         Relationships: []
+      }
+      token_stakes: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          lock_days: number
+          released_at: string | null
+          unlocks_at: string
+          updated_at: string
+          user_id: string
+          wallet_address: string | null
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          lock_days?: number
+          released_at?: string | null
+          unlocks_at: string
+          updated_at?: string
+          user_id: string
+          wallet_address?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          lock_days?: number
+          released_at?: string | null
+          unlocks_at?: string
+          updated_at?: string
+          user_id?: string
+          wallet_address?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "token_stakes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       token_supply_snapshots: {
         Row: {
