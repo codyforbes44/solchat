@@ -328,6 +328,9 @@ export const getFaucetLedger = createServerFn({ method: "GET" })
     const { getTreasuryState, FAUCET_SOL, FAUCET_DAILY_CAP_SOL } = await import(
       "@/lib/faucet.server"
     );
+    const { getTokenTreasuryState, FAUCET_TOKEN_AMOUNT, FAUCET_TOKEN_DAILY_CAP } = await import(
+      "@/lib/faucetToken.server"
+    );
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data, error } = await supabaseAdmin
