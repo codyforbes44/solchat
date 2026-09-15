@@ -218,6 +218,8 @@ export const claimSolchat = createServerFn({ method: "POST" })
         caller_key: key,
         signature: "pending",
         amount_tokens: FAUCET_TOKEN_AMOUNT,
+        room_id: data.roomId ?? null,
+        source: data.roomId ? "room" : (data.source ?? "homepage"),
       })
       .select("id")
       .single();
@@ -326,7 +328,11 @@ export type FaucetLedger = {
     amountTokens: number;
     signature: string;
     createdAt: string;
+    /** Where the claim came from: a room name, or "Homepage". */
+    source: string;
   }>;
+  /** Which rooms the drip is most active in. */
+  tokenBySource: Array<{ source: string; claims: number; tokens: number }>;
 };
 
 /** Faucet usage overview for signed-in members: totals plus recent payouts. */
