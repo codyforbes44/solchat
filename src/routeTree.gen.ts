@@ -16,6 +16,7 @@ import { Route as ExplorerRouteImport } from './routes/explorer'
 import { Route as PulseRouteImport } from './routes/pulse'
 import { Route as RoadmapRouteImport } from './routes/roadmap'
 import { Route as TokenRouteImport } from './routes/token'
+import { Route as TokenEconomyRouteImport } from './routes/token-economy'
 import { Route as AuthenticatedFaucetLogRouteImport } from './routes/_authenticated/faucet-log'
 import { Route as AuthenticatedGovernanceRouteImport } from './routes/_authenticated/governance'
 import { Route as AuthenticatedOracleRouteImport } from './routes/_authenticated/oracle'
@@ -63,6 +64,11 @@ const RoadmapRoute = RoadmapRouteImport.update({
 const TokenRoute = TokenRouteImport.update({
   id: '/token',
   path: '/token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TokenEconomyRoute = TokenEconomyRouteImport.update({
+  id: '/token-economy',
+  path: '/token-economy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedFaucetLogRoute = AuthenticatedFaucetLogRouteImport.update({
@@ -147,6 +153,7 @@ export interface FileRoutesByFullPath {
   '/pulse': typeof PulseRoute
   '/roadmap': typeof RoadmapRoute
   '/token': typeof TokenRoute
+  '/token-economy': typeof TokenEconomyRoute
   '/faucet-log': typeof AuthenticatedFaucetLogRoute
   '/governance': typeof AuthenticatedGovernanceRoute
   '/oracle': typeof AuthenticatedOracleRoute
@@ -169,6 +176,7 @@ export interface FileRoutesByTo {
   '/pulse': typeof PulseRoute
   '/roadmap': typeof RoadmapRoute
   '/token': typeof TokenRoute
+  '/token-economy': typeof TokenEconomyRoute
   '/faucet-log': typeof AuthenticatedFaucetLogRoute
   '/governance': typeof AuthenticatedGovernanceRoute
   '/oracle': typeof AuthenticatedOracleRoute
@@ -193,6 +201,7 @@ export interface FileRoutesById {
   '/pulse': typeof PulseRoute
   '/roadmap': typeof RoadmapRoute
   '/token': typeof TokenRoute
+  '/token-economy': typeof TokenEconomyRoute
   '/_authenticated/faucet-log': typeof AuthenticatedFaucetLogRoute
   '/_authenticated/governance': typeof AuthenticatedGovernanceRoute
   '/_authenticated/oracle': typeof AuthenticatedOracleRoute
@@ -217,6 +226,7 @@ export interface FileRouteTypes {
     | '/pulse'
     | '/roadmap'
     | '/token'
+    | '/token-economy'
     | '/faucet-log'
     | '/governance'
     | '/oracle'
@@ -239,6 +249,7 @@ export interface FileRouteTypes {
     | '/pulse'
     | '/roadmap'
     | '/token'
+    | '/token-economy'
     | '/faucet-log'
     | '/governance'
     | '/oracle'
@@ -262,6 +273,7 @@ export interface FileRouteTypes {
     | '/pulse'
     | '/roadmap'
     | '/token'
+    | '/token-economy'
     | '/_authenticated/faucet-log'
     | '/_authenticated/governance'
     | '/_authenticated/oracle'
@@ -286,6 +298,7 @@ export interface RootRouteChildren {
   PulseRoute: typeof PulseRoute
   RoadmapRoute: typeof RoadmapRoute
   TokenRoute: typeof TokenRoute
+  TokenEconomyRoute: typeof TokenEconomyRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiPublicChatRoute: typeof ApiPublicChatRoute
   ApiPublicTokenSnapshotRoute: typeof ApiPublicTokenSnapshotRoute
@@ -340,6 +353,13 @@ declare module '@tanstack/react-router' {
       path: '/token'
       fullPath: '/token'
       preLoaderRoute: typeof TokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/token-economy': {
+      id: '/token-economy'
+      path: '/token-economy'
+      fullPath: '/token-economy'
+      preLoaderRoute: typeof TokenEconomyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/faucet-log': {
@@ -482,6 +502,7 @@ const rootRouteChildren: RootRouteChildren = {
   PulseRoute: PulseRoute,
   RoadmapRoute: RoadmapRoute,
   TokenRoute: TokenRoute,
+  TokenEconomyRoute: TokenEconomyRoute,
   ApiChatRoute: ApiChatRoute,
   ApiPublicChatRoute: ApiPublicChatRoute,
   ApiPublicTokenSnapshotRoute: ApiPublicTokenSnapshotRoute,
