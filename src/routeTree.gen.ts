@@ -17,8 +17,10 @@ import { Route as PulseRouteImport } from './routes/pulse'
 import { Route as RoadmapRouteImport } from './routes/roadmap'
 import { Route as TokenRouteImport } from './routes/token'
 import { Route as AuthenticatedFaucetLogRouteImport } from './routes/_authenticated/faucet-log'
+import { Route as AuthenticatedGovernanceRouteImport } from './routes/_authenticated/governance'
 import { Route as AuthenticatedOracleRouteImport } from './routes/_authenticated/oracle'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as AuthenticatedTokenWalletRouteImport } from './routes/_authenticated/token-wallet'
 import { Route as AuthenticatedWalletRouteImport } from './routes/_authenticated/wallet'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as AuthenticatedDmConversationIdRouteImport } from './routes/_authenticated/dm.$conversationId'
@@ -68,6 +70,11 @@ const AuthenticatedFaucetLogRoute = AuthenticatedFaucetLogRouteImport.update({
   path: '/faucet-log',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedGovernanceRoute = AuthenticatedGovernanceRouteImport.update({
+  id: '/governance',
+  path: '/governance',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedOracleRoute = AuthenticatedOracleRouteImport.update({
   id: '/oracle',
   path: '/oracle',
@@ -78,6 +85,12 @@ const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedTokenWalletRoute =
+  AuthenticatedTokenWalletRouteImport.update({
+    id: '/token-wallet',
+    path: '/token-wallet',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedWalletRoute = AuthenticatedWalletRouteImport.update({
   id: '/wallet',
   path: '/wallet',
@@ -135,8 +148,10 @@ export interface FileRoutesByFullPath {
   '/roadmap': typeof RoadmapRoute
   '/token': typeof TokenRoute
   '/faucet-log': typeof AuthenticatedFaucetLogRoute
+  '/governance': typeof AuthenticatedGovernanceRoute
   '/oracle': typeof AuthenticatedOracleRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/token-wallet': typeof AuthenticatedTokenWalletRoute
   '/wallet': typeof AuthenticatedWalletRoute
   '/api/chat': typeof ApiChatRoute
   '/dm/$conversationId': typeof AuthenticatedDmConversationIdRoute
@@ -155,8 +170,10 @@ export interface FileRoutesByTo {
   '/roadmap': typeof RoadmapRoute
   '/token': typeof TokenRoute
   '/faucet-log': typeof AuthenticatedFaucetLogRoute
+  '/governance': typeof AuthenticatedGovernanceRoute
   '/oracle': typeof AuthenticatedOracleRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/token-wallet': typeof AuthenticatedTokenWalletRoute
   '/wallet': typeof AuthenticatedWalletRoute
   '/api/chat': typeof ApiChatRoute
   '/dm/$conversationId': typeof AuthenticatedDmConversationIdRoute
@@ -177,8 +194,10 @@ export interface FileRoutesById {
   '/roadmap': typeof RoadmapRoute
   '/token': typeof TokenRoute
   '/_authenticated/faucet-log': typeof AuthenticatedFaucetLogRoute
+  '/_authenticated/governance': typeof AuthenticatedGovernanceRoute
   '/_authenticated/oracle': typeof AuthenticatedOracleRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/_authenticated/token-wallet': typeof AuthenticatedTokenWalletRoute
   '/_authenticated/wallet': typeof AuthenticatedWalletRoute
   '/api/chat': typeof ApiChatRoute
   '/_authenticated/dm/$conversationId': typeof AuthenticatedDmConversationIdRoute
@@ -199,8 +218,10 @@ export interface FileRouteTypes {
     | '/roadmap'
     | '/token'
     | '/faucet-log'
+    | '/governance'
     | '/oracle'
     | '/settings'
+    | '/token-wallet'
     | '/wallet'
     | '/api/chat'
     | '/dm/$conversationId'
@@ -219,8 +240,10 @@ export interface FileRouteTypes {
     | '/roadmap'
     | '/token'
     | '/faucet-log'
+    | '/governance'
     | '/oracle'
     | '/settings'
+    | '/token-wallet'
     | '/wallet'
     | '/api/chat'
     | '/dm/$conversationId'
@@ -240,8 +263,10 @@ export interface FileRouteTypes {
     | '/roadmap'
     | '/token'
     | '/_authenticated/faucet-log'
+    | '/_authenticated/governance'
     | '/_authenticated/oracle'
     | '/_authenticated/settings'
+    | '/_authenticated/token-wallet'
     | '/_authenticated/wallet'
     | '/api/chat'
     | '/_authenticated/dm/$conversationId'
@@ -324,6 +349,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFaucetLogRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/governance': {
+      id: '/_authenticated/governance'
+      path: '/governance'
+      fullPath: '/governance'
+      preLoaderRoute: typeof AuthenticatedGovernanceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/oracle': {
       id: '/_authenticated/oracle'
       path: '/oracle'
@@ -336,6 +368,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof AuthenticatedSettingsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/token-wallet': {
+      id: '/_authenticated/token-wallet'
+      path: '/token-wallet'
+      fullPath: '/token-wallet'
+      preLoaderRoute: typeof AuthenticatedTokenWalletRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/wallet': {
@@ -406,8 +445,10 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedFaucetLogRoute: typeof AuthenticatedFaucetLogRoute
+  AuthenticatedGovernanceRoute: typeof AuthenticatedGovernanceRoute
   AuthenticatedOracleRoute: typeof AuthenticatedOracleRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
+  AuthenticatedTokenWalletRoute: typeof AuthenticatedTokenWalletRoute
   AuthenticatedWalletRoute: typeof AuthenticatedWalletRoute
   AuthenticatedDmConversationIdRoute: typeof AuthenticatedDmConversationIdRoute
   AuthenticatedForumPostIdRoute: typeof AuthenticatedForumPostIdRoute
@@ -418,8 +459,10 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedFaucetLogRoute: AuthenticatedFaucetLogRoute,
+  AuthenticatedGovernanceRoute: AuthenticatedGovernanceRoute,
   AuthenticatedOracleRoute: AuthenticatedOracleRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
+  AuthenticatedTokenWalletRoute: AuthenticatedTokenWalletRoute,
   AuthenticatedWalletRoute: AuthenticatedWalletRoute,
   AuthenticatedDmConversationIdRoute: AuthenticatedDmConversationIdRoute,
   AuthenticatedForumPostIdRoute: AuthenticatedForumPostIdRoute,
