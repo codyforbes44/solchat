@@ -26,6 +26,17 @@ export type FaucetStatus = {
   remainingTodaySol: number | null;
 };
 
+export type TokenFaucetStatus = {
+  amountTokens: number;
+  configured: boolean;
+  open: boolean;
+  poolTokens: number | null;
+  remainingTodayTokens: number;
+  walletAddress: string | null;
+};
+
+export type TokenFaucetResult = { signature: string; amountTokens: number };
+
 function callerKey() {
   const request = getRequest();
   const forwarded = request?.headers.get("x-forwarded-for") ?? "";
