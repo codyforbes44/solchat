@@ -6,10 +6,30 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
+// Some @solana/* packages (pulled in transitively by @solana/spl-token) only declare
+// "browser"/"node" export conditions, so the worker build cannot resolve them.
+// Point them at their browser ESM builds explicitly.
+const solanaCodecAliases = [
+  "codecs",
+  "codecs-core",
+  "codecs-data-structures",
+  "codecs-numbers",
+  "codecs-strings",
+  "options",
+].map((name) => ({
+  find: new RegExp(`^@solana/${name}$`),
+  replacement: `@solana/${name}/dist/index.browser.mjs`,
+}));
+
 export default defineConfig({
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
+  },
+  vite: {
+    resolve: {
+      alias: solanaCodecAliases,
+    },
   },
 });
