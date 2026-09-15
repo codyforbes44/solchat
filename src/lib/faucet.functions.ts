@@ -370,10 +370,33 @@ export const getFaucetLedger = createServerFn({ method: "GET" })
 
     const { data: tokenData } = await supabaseAdmin
       .from("faucet_token_claims")
-      .select("id, address, amount_tokens, signature, created_at")
+      .select("id, address, amount_tokens, signature, created_at, room_id, source")
       .order("created_at", { ascending: false })
       .limit(500);
     const tokenRows = tokenData ?? [];
+
+    // Name each claim's origin: the room it came from, or the page.
+    const roomIds = [...new Set(tokenRows.map((row) => row.room_id).filter(Boolean))] as string[];
+    const roomNames = new Map<string, string>();
+    if (roomIds.length > 0) {
+      const { data: rooms } = await supabaseAdmin
+        .from("rooms")
+        .select("id, name")
+        .in("id", roomIds);
+      for (const room of rooms ?? []) roomNames.set(room.id, `#${room.name}`);
+    }
+    const sourceOf = (row: (typeof tokenRows)[number]) =>
+      (row.room_id ? roomNames.get(row.room_id) : null) ??
+      (row.source === "room" ? "A room" : "Homepage");
+
+    const bySource = new Map<string, { claims: number; tokens: number }>();
+    for (const row of tokenRows) {
+      const label = sourceOf(row);
+      const entry = bySource.get(label) ?? { claims: 0, tokens: 0 };
+      entry.claims += 1;
+      entry.tokens += Number(row.amount_tokens);
+      bySource.set(label, entry);
+    }
     const tokenSum = (list: typeof tokenRows) =>
       list.reduce((total, row) => total + Number(row.amount_tokens), 0);
     const token24h = tokenSum(
