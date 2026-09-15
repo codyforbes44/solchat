@@ -100,8 +100,8 @@ export const withdrawProposal = createServerFn({ method: "POST" })
 
 /**
  * Records one vote per member per proposal. The voting weight is the member's
- * $SOLCHAT balance read from Solana at the moment they vote, so it can't be
- * claimed by the browser.
+ * $SOLCHAT balance read from Solana at the moment they vote, plus any bonus from
+ * staking, so it can't be claimed by the browser.
  */
 export const castVote = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -130,24 +130,16 @@ export const castVote = createServerFn({ method: "POST" })
       throw new Error(`Link a Solana wallet holding ${SOLCHAT_TOKEN.symbol} before voting.`);
     }
 
-    const { rpc } = await import("@/lib/quicknode.server");
-    const accounts = await rpc<{
-      value: Array<{
-        account: { data: { parsed: { info: { tokenAmount: { uiAmount: number | null } } } } };
-      }>;
-    }>("getTokenAccountsByOwner", [
-      wallet,
-      { mint: SOLCHAT_TOKEN.mint },
-      { encoding: "jsonParsed" },
-    ]).catch(() => ({ value: [] as never[] }));
-
-    const weight = accounts.value.reduce(
-      (total, entry) => total + (entry.account.data.parsed.info.tokenAmount.uiAmount ?? 0),
-      0,
-    );
-    if (weight <= 0) {
+    const { activeStakes, stakeBonus, walletTokenBalance } = await import("@/lib/staking.server");
+    const [balance, stakes] = await Promise.all([
+      walletTokenBalance(wallet),
+      activeStakes(context.supabase, context.userId),
+    ]);
+    if (balance <= 0) {
       throw new Error(`You need some ${SOLCHAT_TOKEN.symbol} in your linked wallet to vote.`);
     }
+    // Staking adds voting weight on top of the balance held.
+    const weight = balance + stakeBonus(stakes, balance);
 
     const { error } = await context.supabase.from("governance_votes").insert({
       proposal_id: data.proposalId,
