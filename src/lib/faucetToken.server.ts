@@ -73,7 +73,7 @@ async function associatedTokenAddress(owner: Uint8Array, mint: Uint8Array, progr
   throw new TokenFaucetUnavailableError("Could not work out the token account address.");
 }
 
-let ATA_PROGRAM_BYTES = new Uint8Array();
+let ATA_PROGRAM_BYTES: Uint8Array<ArrayBufferLike> = new Uint8Array();
 
 type Account = { key: Uint8Array; signer: boolean; writable: boolean };
 type Instruction = { programId: Uint8Array; keys: Account[]; data: number[] };
