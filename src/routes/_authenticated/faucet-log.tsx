@@ -116,6 +116,17 @@ function FaucetLogPage() {
               <h2 className="mt-8 font-display text-sm font-semibold text-foreground">
                 $SOLCHAT drip
               </h2>
+              {data.tokenWalletAddress ? (
+                <p className="mt-1 font-mono text-[11px] text-muted-foreground">
+                  Top this wallet up with $SOLCHAT to keep the drip open:{" "}
+                  <ExplorerLink
+                    value={data.tokenWalletAddress}
+                    className="text-primary transition-colors hover:text-mint"
+                  >
+                    {data.tokenWalletAddress}
+                  </ExplorerLink>
+                </p>
+              ) : null}
               <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <Stat
                   label="Sent all time"
