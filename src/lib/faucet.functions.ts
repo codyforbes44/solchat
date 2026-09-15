@@ -303,6 +303,22 @@ export type FaucetLedger = {
   dailyCapSol: number;
   remainingTodaySol: number;
   recent: FaucetClaimRow[];
+  /** $SOLCHAT drip totals, alongside the SOL numbers. */
+  tokenTotalClaims: number;
+  tokenTotal: number;
+  token24h: number;
+  tokenPool: number | null;
+  tokenAmount: number;
+  tokenDailyCap: number;
+  tokenRemainingToday: number;
+  tokenWalletAddress: string | null;
+  tokenRecent: Array<{
+    id: string;
+    address: string;
+    amountTokens: number;
+    signature: string;
+    createdAt: string;
+  }>;
 };
 
 /** Faucet usage overview for signed-in members: totals plus recent payouts. */
