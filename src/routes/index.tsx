@@ -1,8 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
+  Coins,
   Droplets,
   ExternalLink,
   Gauge,
+  Landmark,
   Hash,
   Lock,
   Map as MapIcon,
@@ -273,6 +275,9 @@ function Landing() {
       <footer className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-10 sm:px-6 sm:py-12 md:flex-row md:items-center md:justify-between">
         <SolLogo size={22} />
         <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+          <Link to="/token" className="transition-colors hover:text-foreground">
+            Token
+          </Link>
           <Link to="/pulse" className="transition-colors hover:text-foreground">
             Pulse
           </Link>
