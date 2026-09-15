@@ -4,11 +4,13 @@
 //     nitro (build-only using cloudflare as a default target), VITE_* env injection, @ path alias,
 //     React/TanStack dedupe, error logger plugins, and sandbox detection (port/host/strictPort).
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
+import { fileURLToPath } from "node:url";
+
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 // Some @solana/* packages (pulled in transitively by @solana/spl-token) only declare
 // "browser"/"node" export conditions, so the worker build cannot resolve them.
-// Point them at their browser ESM builds explicitly.
+// Point them at their browser ESM builds by absolute path instead.
 const solanaCodecAliases = [
   "codecs",
   "codecs-core",
@@ -18,7 +20,9 @@ const solanaCodecAliases = [
   "options",
 ].map((name) => ({
   find: new RegExp(`^@solana/${name}$`),
-  replacement: `@solana/${name}/dist/index.browser.mjs`,
+  replacement: fileURLToPath(
+    new URL(`./node_modules/@solana/${name}/dist/index.browser.mjs`, import.meta.url),
+  ),
 }));
 
 export default defineConfig({
