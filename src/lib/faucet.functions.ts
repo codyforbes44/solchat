@@ -428,7 +428,11 @@ export const getFaucetLedger = createServerFn({ method: "GET" })
         amountTokens: Number(row.amount_tokens),
         signature: row.signature,
         createdAt: row.created_at,
+        source: sourceOf(row),
       })),
+      tokenBySource: [...bySource.entries()]
+        .map(([source, entry]) => ({ source, ...entry }))
+        .sort((a, b) => b.tokens - a.tokens),
       fetchedAt: new Date().toISOString(),
       totalClaims: rows.length,
       totalSol: sum(rows),
