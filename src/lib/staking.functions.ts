@@ -45,7 +45,7 @@ export const getStakingOverview = createServerFn({ method: "GET" })
     const [balance, stakes, community] = await Promise.all([
       wallet ? walletTokenBalance(wallet) : Promise.resolve(0),
       activeStakes(context.supabase, context.userId),
-      context.supabase.from("token_stakes").select("user_id, amount").is("released_at", null),
+      context.supabase.rpc("community_stake_totals"),
     ]);
 
     const stakedTotal = stakes.reduce((total, stake) => total + stake.amount, 0);
@@ -61,7 +61,7 @@ export const getStakingOverview = createServerFn({ method: "GET" })
       points: rewardPoints(stake.amount, stake.lockDays, stake.createdAt),
     }));
 
-    const communityRows = community.data ?? [];
+    const communityRow = (community.data ?? [])[0];
 
     return {
       walletLinked: Boolean(wallet),
@@ -71,8 +71,8 @@ export const getStakingOverview = createServerFn({ method: "GET" })
       bonusWeight,
       votingPower: balance + bonusWeight,
       totalPoints: Math.round(rows.reduce((sum, row) => sum + row.points, 0) * 100) / 100,
-      communityStaked: communityRows.reduce((sum, row) => sum + Number(row.amount), 0),
-      communityStakers: new Set(communityRows.map((row) => row.user_id)).size,
+      communityStaked: Number(communityRow?.total_staked ?? 0),
+      communityStakers: Number(communityRow?.stakers ?? 0),
       stakes: rows,
     };
   });

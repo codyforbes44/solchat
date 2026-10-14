@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { ExternalLink, Search } from "lucide-react";
 
-import { EXPLORER_HOME, explorerUrl, refKind } from "@/lib/explorer";
+import { EXPLORER_HOME, refKind } from "@/lib/explorer";
 import { cn } from "@/lib/utils";
 
 /**
@@ -17,11 +17,10 @@ export function ExplorerLookup({ className }: { className?: string }) {
 
   function open() {
     if (!kind) return;
-    if (kind === "address") {
-      void navigate({ to: "/explorer", search: { address: trimmed } });
-      return;
-    }
-    window.open(explorerUrl(kind, trimmed), "_blank", "noopener,noreferrer");
+    void navigate({
+      to: "/explorer",
+      search: kind === "address" ? { address: trimmed } : { tx: trimmed },
+    });
   }
 
   return (
@@ -72,7 +71,7 @@ export function ExplorerLookup({ className }: { className?: string }) {
           : kind === "address"
             ? "looks like an address — opens the wallet explorer"
             : kind === "tx"
-              ? "looks like a transaction"
+              ? "looks like a transaction — opens the transaction view"
               : "that doesn't look like a Solana address or signature"}
       </p>
     </div>
