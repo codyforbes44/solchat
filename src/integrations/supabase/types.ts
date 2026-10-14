@@ -616,7 +616,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      community_stake_totals: {
+        Args: never
+        Returns: {
+          stakers: number
+          total_staked: number
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never
