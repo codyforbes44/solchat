@@ -19,6 +19,11 @@ export type PublicAccountSnapshot = {
     usdPrice: number | null;
     valueUsd: number | null;
   }>;
+  mint: null | {
+    decimals: number;
+    supply: number | null;
+    topHolders: Array<{ tokenAccount: string; amount: number | null }>;
+  };
   activity: Array<{
     signature: string;
     slot: number;
@@ -44,7 +49,7 @@ const addressSchema = z.object({
 export const lookupAccount = createServerFn({ method: "POST" })
   .inputValidator((input) => addressSchema.parse(input))
   .handler(async ({ data }): Promise<PublicAccountSnapshot> => {
-    const [{ getAccountOverview, getRecentActivity, getTokenHoldings, isLikelyAddress }, prices] =
+    const [{ getAccountOverview, getRecentActivity, getTokenHoldings, getTokenOverview, isLikelyAddress }, prices] =
       await Promise.all([import("@/lib/quicknode.server"), import("@/lib/prices.server")]);
 
     if (!isLikelyAddress(data.address)) {
@@ -92,6 +97,43 @@ export const lookupAccount = createServerFn({ method: "POST" })
       programOwner: account.programOwner,
       accountType: account.accountType,
       holdings,
+      mint:
+        account.accountType === "mint"
+          ? await getTokenOverview(data.address)
+              .then(({ decimals, supply, topHolders }) => ({ decimals, supply, topHolders }))
+              .catch(() => null)
+          : null,
       activity,
     };
+  });
+
+export type PublicTransaction = {
+  signature: string;
+  found: boolean;
+  slot: number | null;
+  time: string | null;
+  failed: boolean;
+  feeSol: number;
+  accountCount: number;
+  balanceChanges: Array<{ account: string; changeSol: number }>;
+  logs: string[];
+};
+
+const signatureSchema = z.object({
+  signature: z
+    .string()
+    .trim()
+    .regex(/^[1-9A-HJ-NP-Za-km-z]{80,90}$/, { message: "That doesn't look like a transaction signature." }),
+});
+
+/** Public read of a single transaction: status, fee, SOL balance changes and logs. */
+export const lookupTransaction = createServerFn({ method: "POST" })
+  .inputValidator((input) => signatureSchema.parse(input))
+  .handler(async ({ data }): Promise<PublicTransaction> => {
+    const { getTransactionSummary } = await import("@/lib/quicknode.server");
+    const tx = await getTransactionSummary(data.signature);
+    if (!tx.found) {
+      return { signature: data.signature, found: false, slot: null, time: null, failed: false, feeSol: 0, accountCount: 0, balanceChanges: [], logs: [] };
+    }
+    return { ...tx, found: true };
   });
